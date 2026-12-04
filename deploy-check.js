@@ -14,9 +14,9 @@ const add = (ok, title, detail) => { const b = el("div", "o-choice"); b.append(e
     ["Home page", "/", {}, (r) => r.status === 200 && /html/.test(r.ct)],
     ["API: /api/health (must be JSON)", "/api/health", { json: true }, (r) => r.status === 200 && r.body && Array.isArray(r.body.problems)],
     ["API: /api/content (must be JavaScript)", "/api/content", {}, (r) => r.status === 200 && /javascript/.test(r.ct)],
-    ["Hero/artwork: /img/pegasus.jpg", "/img/pegasus.jpg", {}, (r) => r.status === 200 && /^image\//.test(r.ct)],
-    ["Thumbnail: /img/discord-bot-ad-poster.jpg", "/img/discord-bot-ad-poster.jpg", {}, (r) => r.status === 200 && /^image\//.test(r.ct)],
-    ["Video: /videos/discord-bot-ad.mp4", "/videos/discord-bot-ad.mp4", { range: true }, (r) => (r.status === 200 || r.status === 206) && /^video\/mp4/.test(r.ct)],
+    ["Artwork: /pegasus.jpg", "/pegasus.jpg", {}, (r) => r.status === 200 && /^image\//.test(r.ct)],
+    ["Video thumbnail: /discord-bot-ad-poster.jpg", "/discord-bot-ad-poster.jpg", {}, (r) => r.status === 200 && /^image\//.test(r.ct)],
+    ["Video: /discord-bot-ad.mp4", "/discord-bot-ad.mp4", { range: true }, (r) => (r.status === 200 || r.status === 206) && /^video\/mp4/.test(r.ct)],
   ];
   const failed = [];
   for (const [title, path, o, ok] of tests) {
@@ -26,13 +26,9 @@ const add = (ok, title, detail) => { const b = el("div", "o-choice"); b.append(e
   if (!failed.length) { verdict.append(el("p", null, "Everything is deployed. If /api/health lists problems, fix those environment variables/settings (SETUP.md section 10).")); return; }
   // locate the files elsewhere: wrong folder level or wrong letter case
   const probes = [];
-  for (const p of ["pegasus2912-site", "tim-video-editing-portfolio", "portfolio", "site", "public", "src", "dist", "Img", "IMG", "images"]) {
-    const base = ["Img", "IMG", "images"].includes(p) ? `/${p}/pegasus.jpg` : `/${p}/img/pegasus.jpg`, r = await probe(base);
-    if (r.status === 200 && /^image\//.test(r.ct)) probes.push([p, base]);
-  }
-  const root = await probe("/pegasus.jpg"); if (root.status === 200 && /^image\//.test(root.ct)) probes.push(["(repository root)", "/pegasus.jpg"]);
+  for (const p of ["pegasus2912-site", "tim-video-editing-portfolio", "portfolio", "site", "public", "src", "dist"]) { const u = `/${p}/pegasus.jpg`, r = await probe(u); if (r.status === 200 && /^image\//.test(r.ct)) probes.push([p, u]); }
   if (probes.length) for (const [p, u] of probes) verdict.append(el("p", null, `FOUND the picture at ${u}. Your files are in a different place than this site expects ("${p}"). Fix: put api, img, videos, supabase, scripts directly in the repository root (next to index.html), or set Vercel > Settings > General > Root Directory to that folder, then redeploy.`));
-  else verdict.append(el("p", null, "None of the failed files exist anywhere in this deployment, so they were not uploaded to GitHub or are excluded from the deployment. In Vercel open Deployments > latest deployment > Source and check whether the folders api, img and videos are listed. If not, upload them to GitHub (SETUP.md section 11a) and redeploy."));
-  if (failed.includes("/api/health") && !failed.includes("/img/pegasus.jpg")) verdict.append(el("p", null, "Images work but the API does not: only the folder api is missing, or its files are not at the repository root. /api must contain health.js, account.js, _lib.js and the other 11 files."));
+  else verdict.append(el("p", null, "None of the failed files exist anywhere in this deployment, so they were not uploaded to GitHub or are excluded from the deployment. In Vercel open Deployments > latest deployment > Source and check whether the files pegasus.jpg and discord-bot-ad.mp4 and the folder api are listed. If not, upload them to GitHub (SETUP.md section 11a) and redeploy."));
+  if (failed.includes("/api/health") && !failed.includes("/pegasus.jpg")) verdict.append(el("p", null, "Images work but the API does not: only the folder api is missing. It must sit in the repository root and contain health.js, account.js, _lib.js and the other files."));
   verdict.append(el("p", "muted", "A redeploy is needed after every GitHub change; check that the latest deployment shows the newest commit and is Ready."));
 })();

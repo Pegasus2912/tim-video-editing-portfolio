@@ -13,7 +13,7 @@ module.exports = {
     { title: "Valorant Montage Short", cat: "Valorant", type: "Short", dur: "", youtubeId: "JgmB7NDMo60", file: "", thumb: "" },
     { title: "Minecraft Server Advertisement Short", cat: "Minecraft", type: "Short", dur: "", youtubeId: "NKDW2TMC3wQ", file: "", thumb: "" },
     { title: "Minecraft Cheater Caught Short", cat: "Minecraft", type: "Short", dur: "", youtubeId: "wkA3Ethj0Mo", file: "", thumb: "" },
-    { title: "Discord Bot Advertisement Short", cat: "Other", type: "Short", dur: "0:20", youtubeId: "", file: "videos/discord-bot-ad.mp4", thumb: "img/discord-bot-ad-poster.jpg" },
+    { title: "Discord Bot Advertisement Short", cat: "Other", type: "Short", dur: "0:20", youtubeId: "", file: "/discord-bot-ad.mp4", thumb: "/discord-bot-ad-poster.jpg" },
     { title: "Minecraft Trailer (1 Minute)", cat: "Minecraft", type: "Video", dur: "1:00", youtubeId: "xJP4jjOpkiQ", file: "", thumb: "" },
     { title: "Minecraft Long-Form Video", cat: "Minecraft", type: "Video", dur: "", youtubeId: "wGCyaZ7YLY0", file: "", thumb: "" },
   ],

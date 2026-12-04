@@ -1,4 +1,4 @@
-const { db, limited, ip, send, originOk, mail, wrap, configProblems } = require("./_lib"), { G, setSession, clear, sessionUser } = require("./_user");
+const { db, limited, ip, send, originOk, mail, wrap, configProblems, stripeProblems, stripeClient } = require("./_lib"), { startCheckout } = require("./_checkout"), { G, setSession, clear, sessionUser } = require("./_user");
 const EM = /^[^\s@]+@[^\s@]+\.[^\s@]+$/, UUID = /^[0-9a-f-]{36}$/;
 const LIST = "id,order_number,status,payment_status,package_name,amount_cents,created_at";
 const FULL = LIST + ",service,video_type,video_length,game,reference_links,preferences,subtitles,notes";
@@ -70,6 +70,16 @@ module.exports = wrap("account", async (req, res) => {
   const s = await sessionUser(req, res); if (!s) return send(res, 401, { error: "Please log in." });
   const d = db(), uid = s.u.id; // every query below is filtered by uid taken from the verified session
   if (a === "me") { const { data } = await d.from("profiles").select("name,language").eq("id", uid).maybeSingle(); return send(res, 200, { user: { email: s.u.email }, profile: data || { name: "", language: "en" } }); }
+  if (a === "payOrder") { // pay (again) for an unpaid order of the logged-in customer
+    if (!UUID.test(String(b.id))) return send(res, 400, { error: "Invalid id" });
+    if (limited("pay" + uid, 6, 600000)) return send(res, 429, { error: "Too many requests. Please try again later." });
+    const { data: o } = await d.from("orders").select("id,order_number,package_name,amount_cents,payment_status,status,stripe_session_id,customer_email").eq("id", b.id).eq("user_id", uid).maybeSingle();
+    if (!o) return send(res, 404, { error: "Not found" });
+    if (o.payment_status !== "unpaid" || o.status !== "pending_payment") return send(res, 409, { error: "This order cannot be paid any more.", code: "NOT_PAYABLE" });
+    const sp = stripeProblems().filter((x) => x.startsWith("STRIPE_SECRET_KEY")); if (sp.length) { console.error("[api:account] payOrder: setup incomplete:", sp.join(", ")); return send(res, 503, { error: "Online ordering is temporarily unavailable because the shop is not fully set up yet.", code: "SETUP_INCOMPLETE" }); }
+    try { const ses = await startCheckout(o, o.customer_email); if (o.stripe_session_id) stripeClient().checkout.sessions.expire(o.stripe_session_id).catch(() => {}); return send(res, 200, { url: ses.url }); } // old session is closed only AFTER the new one is stored
+    catch (err) { console.error("[api:account] payOrder: Stripe error:", err && err.type, err && err.code, err && err.message); return send(res, 502, { error: "We could not start the payment. Please try again later.", code: "STRIPE_ERROR" }); }
+  }
   if (a === "setLanguage") { if (!["en", "de"].includes(b.language)) return send(res, 400, { error: "Invalid" }); await d.from("profiles").update({ language: b.language }).eq("id", uid); return send(res, 200, { ok: true }); }
   if (a === "deleteAccount") { // own account only (uid comes from the verified session); needs password + typed email
     if (limited("del" + uid, 3, 3600000)) return send(res, 429, { error: "Too many requests. Please try again later." });

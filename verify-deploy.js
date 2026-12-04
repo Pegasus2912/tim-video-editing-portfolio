@@ -2,7 +2,7 @@
 // 1) static assets are served; 2) EVERY api route really runs as a Vercel function (answers JSON, not the 404 page).
 const base = (process.argv[2] || "").replace(/\/$/, "");
 if (!/^https?:\/\//.test(base)) { console.log("Usage: npm run verify -- https://your-domain.example"); process.exit(2); }
-const assets = [["/img/pegasus.jpg", /^image\//, 10000], ["/img/discord-bot-ad-poster.jpg", /^image\//, 1000], ["/videos/discord-bot-ad.mp4", /^video\/mp4/, 100000], ["/favicon.ico", /./, 100]];
+const assets = [["/pegasus.jpg", /^image\//, 10000], ["/discord-bot-ad-poster.jpg", /^image\//, 1000], ["/discord-bot-ad.mp4", /^video\/mp4/, 100000], ["/favicon.ico", /./, 100]];
 // [method, path, accepted statuses, body]. 503 is accepted where a missing/wrong environment variable would legitimately be reported (JSON!). A 404 is never accepted.
 const api = [["GET", "/api/health", [200]], ["GET", "/api/content", [200], null, /javascript/], ["POST", "/api/account", [401, 503], { action: "me" }], ["POST", "/api/account", [400, 503], { action: "signup", name: "x", email: "bad", password: "x" }],
   ["POST", "/api/account", [401, 503], { action: "login", email: "nobody@example.invalid", password: "x" }], ["POST", "/api/admin-auth", [401, 400, 503], { action: "x" }], ["POST", "/api/admin", [401, 503], { action: "orders" }],

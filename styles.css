@@ -200,3 +200,7 @@ h1,h2{font-family:ui-serif,Georgia,"Iowan Old Style","Palatino Linotype",serif;f
 .hero-svg.paused *,.hero-svg.off *{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){.hero-svg *,.art-frame{animation:none!important}}
 @media(max-width:900px){.art-frame{margin:0 auto}}
+
+/* pricing cards: no top line; consistent, clean hover for all cards */
+.pc:before,.pc:hover:before,.card:before{content:none!important;display:none!important}
+.pc{transition:transform .3s,border-color .3s}.pc:hover{transform:translateY(-6px);border-color:rgba(167,139,250,.55)}

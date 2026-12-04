@@ -1,4 +1,4 @@
-const crypto = require("crypto"), { db, limited, ip, send, originOk, mail, wrap } = require("./_lib"), { adminUser } = require("./_admin"), { V, getContent } = require("./_content");
+const crypto = require("crypto"), { db, limited, ip, send, originOk, mail, wrap } = require("./_lib"), { adminUser } = require("./_admin"), { V, getContent } = require("./_content"), { diagnostics } = require("./_diag");
 const STATUS = ["pending_payment", "paid", "confirmed", "in_progress", "waiting_for_customer", "completed", "cancelled"], UUID = /^[0-9a-f-]{36}$/;
 const LIST = "id,order_number,status,payment_status,customer_name,customer_email,package_name,amount_cents,created_at";
 const FULL = LIST + ",service,video_type,video_length,game,reference_links,preferences,subtitles,notes,paid_at";
@@ -12,11 +12,13 @@ module.exports = wrap("admin", async (req, res) => {
   const b = req.body || {}, d = db(), id = b.id;
   if (["order", "setStatus", "reply"].includes(b.action) && !UUID.test(String(id))) return send(res, 400, { error: "Invalid id" });
   if (b.action === "overview") {
-    const { data: o } = await d.from("orders").select("id,order_number,status,customer_name,created_at").order("created_at", { ascending: false }).limit(1000);
+    const { data: o } = await d.from("orders").select("id,order_number,status,payment_status,customer_name,created_at").order("created_at", { ascending: false }).limit(1000), list = o || [];
     const { count } = await d.from("messages").select("id", { count: "exact", head: true }).eq("sender", "customer").eq("read_by_admin", false);
-    const counts = {}; (o || []).forEach((x) => { counts[x.status] = (counts[x.status] || 0) + 1; });
-    return send(res, 200, { total: (o || []).length, counts, unread: count || 0, recent: (o || []).slice(0, 8) });
+    const { data: m } = await d.from("messages").select("order_id,sender,body,created_at").order("created_at", { ascending: false }).limit(6), num = {}, counts = {}, week = Date.now() - 7 * 864e5;
+    list.forEach((x) => { num[x.id] = x.order_number; counts[x.status] = (counts[x.status] || 0) + 1; });
+    return send(res, 200, { total: list.length, counts, paid: list.filter((x) => x.payment_status === "paid").length, newOrders: list.filter((x) => Date.parse(x.created_at) > week).length, unread: count || 0, recent: list.slice(0, 8), recentMessages: (m || []).map((x) => ({ order_number: num[x.order_id] || "", sender: x.sender, body: String(x.body).slice(0, 90), created_at: x.created_at })) });
   }
+  if (b.action === "diagnostics") return send(res, 200, await diagnostics({ host: req.headers.host, detailed: true }));
   if (b.action === "orders") {
     const { data: o } = await d.from("orders").select(LIST).order("created_at", { ascending: false }).limit(500);
     const { data: m } = await d.from("messages").select("order_id").eq("sender", "customer").eq("read_by_admin", false), un = {};

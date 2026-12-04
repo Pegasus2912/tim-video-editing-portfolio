@@ -1,7 +1,7 @@
 if (!window.T) window.T = (s) => s;
 /* ===== EDIT YOUR CONTENT HERE (everything marked REPLACE) ===== */
 const PLACEHOLDER_ID = ""; // empty = project shows "Coming Soon" (no video is ever loaded)
-const P = (title, cat, type, dur, src = "", thumb = "") => { const f = src.startsWith("videos/"); return { title, cat, type, dur, thumb, file: f ? src : "", youtubeId: f ? "" : src }; };
+const P = (title, cat, type, dur, src = "", thumb = "") => { const f = /\.(mp4|webm)$/i.test(src); return { title, cat, type, dur, thumb, file: f ? src : "", youtubeId: f ? "" : src }; };
 const CONFIG = {
   contact: {
     discord: "Pegasus2912",       // Discord username. Discord has no public link for usernames, so the button copies it.
@@ -16,14 +16,14 @@ const CONFIG = {
   ],
   // VIDEOS, shown in this order. P(title, game, type, duration, source, optionalThumbnail)
   // game: "Valorant" | "Minecraft" | "Other"   type: "Short" (vertical) | "Video" (16:9)
-  // source: 11-character YouTube ID, or a local file such as "videos/clip.mp4" (then add a poster image as 6th argument).
+  // source: 11-character YouTube ID, or a video file in the site root such as "/clip.mp4" (then add a poster image such as "/clip-poster.jpg" as 6th argument).
   // Empty source = "Coming Soon". YouTube thumbnails load from i.ytimg.com unless you set your own.
   projects: [
     P("Valorant Montage Short", "Valorant", "Short", "", "7B44hmiakzg"),
     P("Valorant Montage Short", "Valorant", "Short", "", "JgmB7NDMo60"),
     P("Minecraft Server Advertisement Short", "Minecraft", "Short", "", "NKDW2TMC3wQ"),
     P("Minecraft Cheater Caught Short", "Minecraft", "Short", "", "wkA3Ethj0Mo"),
-    P("Discord Bot Advertisement Short", "Other", "Short", "0:20", "videos/discord-bot-ad.mp4", "img/discord-bot-ad-poster.jpg"),
+    P("Discord Bot Advertisement Short", "Other", "Short", "0:20", "/discord-bot-ad.mp4", "/discord-bot-ad-poster.jpg"),
     P("Minecraft Trailer (1 Minute)", "Minecraft", "Video", "1:00", "xJP4jjOpkiQ"),
     P("Minecraft Long-Form Video", "Minecraft", "Video", "", "wGCyaZ7YLY0"),
   ],
@@ -55,9 +55,10 @@ const CONFIG = {
 /* ===== END CONFIG ===== */
 // Content saved in the admin panel (loaded from /api/content) overrides the defaults above.
 (function () {
-  const X = window.__CONTENT; if (!X) return; const de = window.I18N && I18N.lang === "de";
+  const X = window.__CONTENT; if (!X) return; const legacy = (u) => String(u || "").replace(/^\/?(?:videos|img)\/(discord-bot-ad\.mp4|discord-bot-ad-poster\.jpg|pegasus\.jpg)$/, "/$1");
+  const de = window.I18N && I18N.lang === "de"; // (legacy: old saved paths videos/... and img/... now live in the site root)
   if (Array.isArray(X.packages)) { const act = X.packages.filter((p) => p.active), m = (s) => act.filter((p) => p.service === s).map((p) => ({ id: p.id, name: (de && p.name_de) || p.name, price: p.price, items: de && p.items_de && p.items_de.length ? p.items_de : p.items, hot: p.hot })); CONFIG.pricesShort = m("short"); CONFIG.pricesLong = m("long"); }
-  if (Array.isArray(X.projects)) CONFIG.projects = X.projects.map((p) => ({ title: (de && p.title_de) || p.title, cat: p.cat, type: p.type, dur: p.dur || "", thumb: p.thumb || "", file: p.file || "", youtubeId: p.youtubeId || "" }));
+  if (Array.isArray(X.projects)) CONFIG.projects = X.projects.map((p) => ({ title: (de && p.title_de) || p.title, cat: p.cat, type: p.type, dur: p.dur || "", thumb: legacy(p.thumb), file: legacy(p.file), youtubeId: p.youtubeId || "" }));
   if (X.contact) Object.assign(CONFIG.contact, X.contact);
 })();
 
@@ -261,10 +262,13 @@ async function checkout(btn, msg) {
   const body = {}; ["packageId", "name", "email", "videoType", "length", "game", "refs", "prefs", "subs", "notes", "consent"].forEach((k) => { body[k] = ord[k]; });
   try {
     const r = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-    const d = await r.json().catch(() => ({}));
-    if (r.ok && typeof d.url === "string" && d.url.startsWith("https://checkout.stripe.com/")) { location.assign(d.url); return; }
-    msg.textContent = T(d.error || "Online ordering is not available right now. Please contact me by email.");
-  } catch { msg.textContent = T("Online ordering is not available right now. Please contact me by email."); }
+    const text = await r.text(); let d = {}; try { d = JSON.parse(text); } catch {}
+    const okUrl = typeof d.url === "string" && (/^https:\/\/checkout\.stripe\.com\//.test(d.url) || (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) && /^https?:/.test(d.url)));
+    if (r.ok && okUrl) { location.assign(d.url); return; }
+    let m = d.error, code = d.code;
+    if (!m) { console.error("Checkout: unexpected response, HTTP", r.status, text.slice(0, 200), "-> see /deploy-check.html"); m = r.status === 404 ? "Online ordering is not available on this server yet." : "The server is not responding correctly. Please try again later."; code = r.status === 404 ? "API_NOT_FOUND" : "BAD_RESPONSE"; }
+    msg.textContent = T(m) + (code ? " (" + code + ")" : "");
+  } catch (e) { console.error("Checkout request failed:", e); msg.textContent = T("Network error. Please check your connection and try again.") + " (NETWORK)"; }
   btn.disabled = false;
 }
 document.addEventListener("keydown", (e) => {

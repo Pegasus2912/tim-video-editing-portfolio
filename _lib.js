@@ -33,4 +33,14 @@ async function mail(to, subject, text) { // optional: only if RESEND_API_KEY and
   if (!process.env.RESEND_API_KEY || !process.env.MAIL_FROM) return;
   try { await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: "Bearer " + process.env.RESEND_API_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ from: process.env.MAIL_FROM, to, subject, text }) }); } catch {}
 }
-module.exports = { db, limited, ip, send, originOk, sha, mail, wrap, configProblems, normalizeEnv };
+function stripeClient() { // STRIPE_API_HOST is only for local test servers; in production Stripe's real API is used
+  const Stripe = require("stripe"), h = process.env.STRIPE_API_HOST;
+  return new Stripe(process.env.STRIPE_SECRET_KEY, h ? { host: h.split(":")[0], port: Number(h.split(":")[1] || 80), protocol: "http" } : {});
+}
+function stripeProblems() {
+  const e = process.env, p = [];
+  if (!e.STRIPE_SECRET_KEY) p.push("STRIPE_SECRET_KEY_MISSING"); else if (!/^(sk|rk)_(test|live)_[A-Za-z0-9]+$/.test(e.STRIPE_SECRET_KEY)) p.push("STRIPE_SECRET_KEY_INVALID");
+  if (!e.STRIPE_WEBHOOK_SECRET) p.push("STRIPE_WEBHOOK_SECRET_MISSING"); else if (!/^whsec_[A-Za-z0-9]+$/.test(e.STRIPE_WEBHOOK_SECRET)) p.push("STRIPE_WEBHOOK_SECRET_INVALID");
+  return p;
+}
+module.exports = { db, limited, ip, send, originOk, sha, mail, wrap, configProblems, normalizeEnv, stripeClient, stripeProblems };
