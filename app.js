@@ -4,10 +4,7 @@ const PLACEHOLDER_ID = ""; // empty = project shows "Coming Soon" (no video is e
 const P = (title, cat, type, dur, src = "", thumb = "") => { const f = /\.(mp4|webm)$/i.test(src); return { title, cat, type, dur, thumb, file: f ? src : "", youtubeId: f ? "" : src }; };
 const CONFIG = {
   contact: {
-    discord: "Pegasus2912",       // Discord username. Discord has no public link for usernames, so the button copies it.
-    email: "Info@statelight.de",
-    youtube: "",                  // OPTIONAL full https:// channel URL. Empty = button is hidden.
-    tiktok: "",                   // OPTIONAL full https:// profile URL. Empty = button is hidden.
+    discord: "Pegasus2912",       // your Discord name (visitors can copy it with one click)
   },
   services: [
     ["Long-Form Video Editing", ["YouTube videos","Gameplay editing","Funny moments","Highlights","Clean cuts and transitions","Sound effects","Background music","Engaging pacing"]],
@@ -27,15 +24,16 @@ const CONFIG = {
     P("Minecraft Trailer (1 Minute)", "Minecraft", "Video", "1:00", "xJP4jjOpkiQ"),
     P("Minecraft Long-Form Video", "Minecraft", "Video", "", "wGCyaZ7YLY0"),
   ],
+  // MONTHLY PACKAGES (price in EUR per month). Edit freely: id (unique), name, price, items (list), hot: true = "popular" badge.
   pricesShort: [
-    {id:"short-basic",name:"Basic Short", price:5, items:["Basic cuts","Simple subtitles","Basic sound effects"]},
-    {id:"short-advanced",name:"Advanced Short", price:10, items:["More detailed editing","Animated captions","Sound effects","Better pacing"], hot:true},
-    {id:"short-premium",name:"Premium Short", price:15, items:["Detailed editing","Advanced captions","More effects","Polished final result"]},
+    { id: "shorts-starter", name: "Shorts Starter", price: 35, items: ["8 Shorts per month", "Basic cuts", "Simple subtitles", "Basic sound effects"] },
+    { id: "shorts-creator", name: "Shorts Creator", price: 140, items: ["16 Shorts per month", "Animated captions", "Sound effects", "Better pacing"], hot: true },
+    { id: "shorts-pro", name: "Shorts Pro", price: 390, items: ["30 Shorts per month", "Detailed editing", "Advanced captions", "More effects", "Polished final result"] },
   ],
   pricesLong: [
-    {id:"long-basic",name:"Basic Video", price:15, items:["Up to 5 minutes","Basic cuts","Simple editing"]},
-    {id:"long-standard",name:"Standard Video", price:25, items:["5–10 minutes","More detailed editing","Sound effects","Background music","Better pacing"], hot:true},
-    {id:"long-premium",name:"Premium Video", price:40, items:["10–20 minutes","Detailed editing","Advanced cuts","Sound effects","More polished editing"]},
+    { id: "long-starter", name: "Long-Form Starter", price: 45, items: ["2 videos per month (up to 10 min each)", "Clean cuts and transitions", "Sound effects", "Background music"] },
+    { id: "long-creator", name: "Long-Form Creator", price: 85, items: ["4 videos per month (up to 10 min each)", "More detailed editing", "Sound effects", "Background music", "Better pacing"], hot: true },
+    { id: "long-pro", name: "Long-Form Pro", price: 140, items: ["4 videos per month (up to 20 min each)", "Detailed editing", "Advanced cuts", "Sound effects", "More polished editing"] },
   ],
   why: [
     ["🎯","Focus on Valorant & Minecraft","I know these games, their pacing and what their audiences enjoy."],
@@ -53,14 +51,6 @@ const CONFIG = {
   ],
 };
 /* ===== END CONFIG ===== */
-// Content saved in the admin panel (loaded from /api/content) overrides the defaults above.
-(function () {
-  const X = window.__CONTENT; if (!X) return; const legacy = (u) => String(u || "").replace(/^\/?(?:videos|img)\/(discord-bot-ad\.mp4|discord-bot-ad-poster\.jpg|pegasus\.jpg)$/, "/$1");
-  const de = window.I18N && I18N.lang === "de"; // (legacy: old saved paths videos/... and img/... now live in the site root)
-  if (Array.isArray(X.packages)) { const act = X.packages.filter((p) => p.active), m = (s) => act.filter((p) => p.service === s).map((p) => ({ id: p.id, name: (de && p.name_de) || p.name, price: p.price, items: de && p.items_de && p.items_de.length ? p.items_de : p.items, hot: p.hot })); CONFIG.pricesShort = m("short"); CONFIG.pricesLong = m("long"); }
-  if (Array.isArray(X.projects)) CONFIG.projects = X.projects.map((p) => ({ title: (de && p.title_de) || p.title, cat: p.cat, type: p.type, dur: p.dur || "", thumb: legacy(p.thumb), file: legacy(p.file), youtubeId: p.youtubeId || "" }));
-  if (X.contact) Object.assign(CONFIG.contact, X.contact);
-})();
 
 const $ = (s) => document.querySelector(s);
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = T(text); return n; }; // textContent only: no HTML injection
@@ -68,12 +58,12 @@ const safeUrl = (u) => { try { const x = new URL(u); return x.protocol === "http
 const goContact = () => { const a = el("a", "btn ghost", "Contact Me"); a.href = "#contact"; return a; };
 
 function list(items) { const ul = el("ul"); items.forEach((i) => ul.append(el("li", null, i))); return ul; }
-function orderBtn(id) { const b = el("button", "btn", "Order Now"); b.type = "button"; b.addEventListener("click", () => openOrder(id)); return b; }
+function orderBtn() { const b = el("a", "btn", "Contact me on Discord"); b.href = "#contact"; return b; } // no online ordering: prices are shown, contact goes through Discord
 function priceCard(p) {
   const c = el("article", "card pc" + (p.hot ? " hot" : ""));
   if (p.hot) c.append(el("span", "tag", "POPULAR"));
   c.append(el("h3", null, p.name));
-  c.append(el("div", "price", "€" + p.price), list(p.items), orderBtn(p.id));
+  const pr = el("div", "price", "€" + p.price); pr.append(el("small", null, " / month")); c.append(pr, list(p.items), orderBtn());
   return c;
 }
 CONFIG.services.forEach(([t, i]) => { const c = el("article", "card rv"); c.append(el("h3", null, t), list(i)); $("#services-grid").append(c); });
@@ -154,15 +144,11 @@ document.addEventListener("keydown", (e) => {
     if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); } }
 });
 
-/* Contact */
+/* Contact: Discord only */
 const C = CONFIG.contact, row = $("#contact-row");
-const link = (label, href, ghost) => { const a = el("a", "btn" + (ghost ? " ghost" : ""), label); a.href = href; if (href.startsWith("https")) { a.target = "_blank"; a.rel = "noopener noreferrer"; } return a; };
-const mail = "mailto:" + encodeURIComponent(C.email).replace("%40", "@");
-const dc = el("button", "btn", "Discord"); dc.type = "button"; dc.setAttribute("aria-describedby", "toast");
+const dc = el("button", "btn", "Copy my Discord name"); dc.type = "button"; dc.setAttribute("aria-describedby", "toast");
 dc.addEventListener("click", async () => { let m = "Discord username: " + C.discord; try { await navigator.clipboard.writeText(C.discord); m += " (copied to clipboard)"; } catch {} $("#toast").textContent = T(m); });
-const socials = [["YouTube", C.youtube], ["TikTok", C.tiktok]].map(([t, u]) => [t, u ? safeUrl(u) : "#"]).filter(([, u]) => u !== "#");
-row.append(dc, link("Email", mail, true), ...socials.map(([t, u]) => link(t, u, true)));
-$("#c-mail").href = mail; $("#c-mail").textContent = C.email; $("#c-dc").textContent = C.discord;
+row.append(dc); $("#c-dc").textContent = C.discord;
 
 /* UI behaviour */
 $("#yr").textContent = new Date().getFullYear();
@@ -191,9 +177,7 @@ addEventListener("scroll", () => root.style.setProperty("--sp", scrollY / Math.m
 addEventListener("pointermove", (e) => { root.style.setProperty("--gx", e.clientX + "px"); root.style.setProperty("--gy", e.clientY + "px"); }, { passive: true });
 
 /* Footer links */
-[["Discord", "#contact"], ["Email", mail], ["YouTube", C.youtube && safeUrl(C.youtube)], ["TikTok", C.tiktok && safeUrl(C.tiktok)]].filter(([, h]) => h && h !== "#").forEach(([t, h]) => {
-  const li = el("li"), a = el("a", null, t); a.href = h; if (h.startsWith("https")) { a.target = "_blank"; a.rel = "noopener noreferrer"; } li.append(a); $("#f-con").append(li);
-});
+[["Discord", "#contact"]].forEach(([t, h]) => { const li = el("li"), x = el("a", null, t); x.href = h; li.append(x); $("#f-con").append(li); });
 
 /* Hero particles (skipped for reduced motion; paused off-screen) */
 (function () {
@@ -214,70 +198,6 @@ addEventListener("pointermove", (e) => { root.style.setProperty("--gx", e.client
 /* Escape closes the mobile menu and returns focus to the burger */
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && menu.classList.contains("open")) { menu.classList.remove("open"); burger.setAttribute("aria-expanded", "false"); burger.focus(); } });
 
-/* ===== Order wizard: service -> package -> project details -> review & pay (Stripe Checkout) ===== */
-const ALLPK = [...CONFIG.pricesShort.map((p) => ({ ...p, service: "short" })), ...CONFIG.pricesLong.map((p) => ({ ...p, service: "long" }))];
-const SVC = { short: "Short-Form Editing", long: "Long-Form Editing" };
-const FIELDS = [["name", "Your name", "text", 1, 80], ["email", "Email address", "email", 1, 254], ["videoType", "Video type", "select", ["Gameplay edit", "Highlights", "Montage", "Trailer", "Advertisement", "Other"]], ["length", "Desired video length (e.g. 45 seconds)", "text", 1, 40], ["game", "Game", "select", ["Valorant", "Minecraft", "Other"]], ["refs", "Reference videos or links (https only, one per line, optional)", "textarea", 0, 1000], ["prefs", "Editing preferences (style, music, pacing; optional)", "textarea", 0, 1000], ["subs", "Subtitles / language", "select", ["No subtitles", "German", "English", "German & English"]], ["notes", "Describe exactly what you want (German or English)", "textarea big", 1, 4000]];
-const ow = el("div", "modal order"); ow.hidden = true; ow.setAttribute("role", "dialog"); ow.setAttribute("aria-modal", "true"); ow.setAttribute("aria-labelledby", "o-title");
-const ob = el("div", "o-box"); ow.append(ob); document.body.append(ow);
-let ord = {}, step = 1, oLast;
-const pk = () => ALLPK.find((p) => p.id === ord.packageId);
-const back = (s) => { const b = el("button", "btn ghost", "← Back"); b.type = "button"; b.addEventListener("click", () => { step = s; draw(); }); return b; };
-function openOrder(id) { oLast = document.activeElement; ord = id ? { packageId: id, service: (ALLPK.find((p) => p.id === id) || {}).service } : {}; step = id ? 3 : 1; setInert(true); document.body.classList.add("lock"); ow.hidden = false; draw(); }
-function closeOrder() { ow.hidden = true; setInert(false); document.body.classList.remove("lock"); if (oLast) oLast.focus(); }
-function draw() {
-  ob.replaceChildren(); ob.scrollTop = 0;
-  const top = el("div", "o-top"), x = el("button", "m-x o-x", "×"); x.type = "button"; x.setAttribute("aria-label", "Close order"); x.addEventListener("click", closeOrder);
-  top.append(el("span", "muted", `Step ${step} of 4`), x);
-  const t = el("h2", null, ["", "Choose a service", "Choose a package", "Your project", "Review & pay"][step]); t.id = "o-title"; t.tabIndex = -1; ob.append(top, t);
-  if (step === 1) { const g = el("div", "o-choices"); Object.entries(SVC).forEach(([k, v]) => { const b = el("button", "o-choice", v); b.type = "button"; b.addEventListener("click", () => { ord.service = k; step = 2; draw(); }); g.append(b); }); ob.append(g); }
-  if (step === 2) { const g = el("div", "o-choices"); ALLPK.filter((p) => p.service === ord.service).forEach((p) => { const b = el("button", "o-choice"); b.type = "button"; b.append(el("strong", null, p.name), el("span", null, "€" + p.price), el("small", null, p.items.join(" · "))); b.addEventListener("click", () => { ord.packageId = p.id; step = 3; draw(); }); g.append(b); }); ob.append(g, back(1)); }
-  if (step === 3) {
-    const f = el("form", "o-form"); f.append(el("p", "o-pk", `${SVC[pk().service]} · ${pk().name} · €${pk().price}`));
-    FIELDS.forEach(([n, l, k, a, b]) => {
-      const w = el("label", "o-f"); w.append(el("span", null, l)); let i;
-      if (k === "select") { i = el("select"); a.forEach((o) => { const op = el("option", null, o); op.value = o; i.append(op); }); }
-      else { i = k.startsWith("textarea") ? el("textarea", k.includes("big") ? "big" : "") : el("input"); if (i.tagName === "INPUT") i.type = k; else i.rows = k.includes("big") ? 8 : 3; i.maxLength = b; i.required = !!a; i.minLength = n === "notes" ? 10 : n === "name" ? 2 : 0; }
-      i.name = n; if (ord[n]) i.value = ord[n]; w.append(i); f.append(w);
-    });
-    const cw = el("label", "o-c"), cb = el("input"); cb.type = "checkbox"; cb.name = "consent"; cb.required = true; cb.checked = !!ord.consent;
-    const pl = el("a", null, "Privacy Policy"); pl.href = "legal.html#privacy"; pl.target = "_blank"; pl.rel = "noopener";
-    cw.append(cb, document.createTextNode(T(" I have read the ")), pl, document.createTextNode(T(" and agree that my details are used to process my order.")));
-    const nx = el("button", "btn", "Review order →"); nx.type = "submit"; const row = el("div", "row"); row.append(back(2), nx); f.append(cw, row);
-    f.addEventListener("submit", (e) => { e.preventDefault(); FIELDS.forEach(([n]) => { ord[n] = f.elements.namedItem(n).value.trim(); }); ord.consent = cb.checked; step = 4; draw(); });
-    ob.append(f);
-  }
-  if (step === 4) {
-    const p = pk(), l = el("dl", "o-sum");
-    [["Service", SVC[p.service]], ["Package", p.name], ["Name", ord.name], ["Email", ord.email], ["Video type", ord.videoType], ["Length", ord.length], ["Game", ord.game], ["Subtitles", ord.subs], ["References", ord.refs || "–"], ["Preferences", ord.prefs || "–"], ["Instructions", ord.notes]].forEach(([k, v]) => { const d = el("div"); d.append(el("dt", null, k), el("dd", null, v)); l.append(d); });
-    const msg = el("p", "muted"); msg.setAttribute("role", "status");
-    const pay = el("button", "btn", "Pay securely with Stripe"); pay.type = "button"; pay.addEventListener("click", () => checkout(pay, msg));
-    const row = el("div", "row"); row.append(back(3), pay);
-    ob.append(l, el("p", "o-tot", "Total: €" + p.price), row, msg, el("p", "muted small", "Payment is handled by Stripe. Card details never reach this website."));
-  }
-  t.focus();
-}
-async function checkout(btn, msg) {
-  btn.disabled = true; msg.textContent = T("Connecting to secure checkout…");
-  const body = {}; ["packageId", "name", "email", "videoType", "length", "game", "refs", "prefs", "subs", "notes", "consent"].forEach((k) => { body[k] = ord[k]; });
-  try {
-    const r = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-    const text = await r.text(); let d = {}; try { d = JSON.parse(text); } catch {}
-    const okUrl = typeof d.url === "string" && (/^https:\/\/checkout\.stripe\.com\//.test(d.url) || (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) && /^https?:/.test(d.url)));
-    if (r.ok && okUrl) { location.assign(d.url); return; }
-    let m = d.error, code = d.code;
-    if (!m) { console.error("Checkout: unexpected response, HTTP", r.status, text.slice(0, 200), "-> see /deploy-check.html"); m = r.status === 404 ? "Online ordering is not available on this server yet." : "The server is not responding correctly. Please try again later."; code = r.status === 404 ? "API_NOT_FOUND" : "BAD_RESPONSE"; }
-    msg.textContent = T(m) + (code ? " (" + code + ")" : "");
-  } catch (e) { console.error("Checkout request failed:", e); msg.textContent = T("Network error. Please check your connection and try again.") + " (NETWORK)"; }
-  btn.disabled = false;
-}
-document.addEventListener("keydown", (e) => {
-  if (ow.hidden) return;
-  if (e.key === "Escape") return closeOrder();
-  if (e.key === "Tab") { const f = [...ow.querySelectorAll("button,input,select,textarea,a[href]")].filter((n) => !n.disabled), i = f.indexOf(document.activeElement);
-    if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); } }
-});
-
 /* Hero illustration: pause/play button (WCAG 2.2.2) and automatic pause while off-screen */
 (function () {
   const svg = $("#hero-svg"), b = $("#anim-toggle"); if (!svg || !b) return;
@@ -287,15 +207,8 @@ document.addEventListener("keydown", (e) => {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) b.hidden = true;
 })();
 
-/* About section from admin content */
+/* Language switch and German translation of static text */
 (function () {
-  const A = (window.__CONTENT || {}).about; if (!A) return; const de = window.I18N && I18N.lang === "de";
-  if (A.heading) $(".about h2").textContent = (de && A.heading_de) || A.heading;
-  if (Array.isArray(A.paragraphs)) $(".about .txt").replaceChildren(...(de && A.paragraphs_de && A.paragraphs_de.length ? A.paragraphs_de : A.paragraphs).map((x) => el("p", null, x)));
-  if (A.facts) { const dd = document.querySelectorAll(".facts dd"); [A.facts.name, A.facts.age, A.facts.since, (de && A.facts.languages_de) || A.facts.languages].forEach((v, i) => { if (v && dd[i]) dd[i].textContent = v; }); }
-})();
-/* Login/Account button, language switch, German translation of static text */
-(function () {
-  const ac = $("#acct"), lg = $("#lang"); if (localStorage.getItem("pg_in") === "1") ac.textContent = "Account";
-  if (window.I18N) { lg.textContent = I18N.lang === "de" ? "EN" : "DE"; lg.addEventListener("click", () => I18N.set(I18N.lang === "de" ? "en" : "de")); I18N.apply(document.body); }
+  const lg = $("#lang"); if (!window.I18N) return;
+  lg.textContent = I18N.lang === "de" ? "EN" : "DE"; lg.addEventListener("click", () => I18N.set(I18N.lang === "de" ? "en" : "de")); I18N.apply(document.body);
 })();

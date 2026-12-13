@@ -104,6 +104,9 @@
     "Your credentials are correct, but the email address is not confirmed yet. In Supabase open Authentication > Users, open this user and confirm the email (or recreate the user with Auto Confirm).": "Deine Zugangsdaten stimmen, aber die E-Mail-Adresse ist noch nicht bestätigt. Öffne in Supabase Authentication > Users, öffne diesen Nutzer und bestätige die E-Mail (oder lege den Nutzer mit Auto Confirm neu an).",
     "Your credentials are correct, but this account is not registered as administrator yet. Run the SQL step (insert into public.admins ...) from SETUP.md in the Supabase SQL Editor.": "Deine Zugangsdaten stimmen, aber dieses Konto ist noch nicht als Administrator eingetragen. Führe den SQL-Schritt (insert into public.admins ...) aus SETUP.md im Supabase SQL Editor aus.",
     "The service is not available on this server (API not found). Open /deploy-check.html.": "Der Dienst ist auf diesem Server nicht verfügbar (API nicht gefunden). Öffne /deploy-check.html.",
+    "Contact me on Discord": "Schreib mir auf Discord", "Copy my Discord name": "Meinen Discord-Namen kopieren", "Add me on Discord or send me a message and tell me about your project.": "Füge mich auf Discord hinzu oder schreib mir und erzähl mir von deinem Projekt.", " / month": " / Monat",
+    "Shorts Starter": "Shorts Starter", "Shorts Creator": "Shorts Creator", "Shorts Pro": "Shorts Pro", "Long-Form Starter": "Long-Form Starter", "Long-Form Creator": "Long-Form Creator", "Long-Form Pro": "Long-Form Pro",
+    "8 Shorts per month": "8 Shorts pro Monat", "16 Shorts per month": "16 Shorts pro Monat", "30 Shorts per month": "30 Shorts pro Monat", "2 videos per month (up to 10 min each)": "2 Videos pro Monat (je bis zu 10 Min.)", "4 videos per month (up to 10 min each)": "4 Videos pro Monat (je bis zu 10 Min.)", "4 videos per month (up to 20 min each)": "4 Videos pro Monat (je bis zu 20 Min.)",
     // admin
     "Sign in": "Anmelden", "Continue": "Weiter", "Sign-in failed.": "Anmeldung fehlgeschlagen.", "Session expired. Please sign in again.": "Sitzung abgelaufen. Bitte erneut anmelden.", "Two-factor code": "Zwei-Faktor-Code", "6-digit code": "6-stelliger Code", "Verify": "Bestätigen",
     "Set up two-factor authentication": "Zwei-Faktor-Authentifizierung einrichten", "Add this secret as a TOTP account in your authenticator app, then enter the 6-digit code:": "Füge dieses Geheimnis als TOTP-Konto in deiner Authenticator-App hinzu und gib dann den 6-stelligen Code ein:", "Setup failed.": "Einrichtung fehlgeschlagen.", "Error": "Fehler",
@@ -142,8 +145,7 @@
     root.querySelectorAll("[aria-label],[title],[placeholder]").forEach((e) => ["aria-label", "title", "placeholder"].forEach((a) => { const v = e.getAttribute(a); if (v && T(v) !== v) e.setAttribute(a, T(v)); }));
   };
   document.documentElement.lang = lang;
-  const set = (l) => { const done = () => { localStorage.setItem("lang", l); location.reload(); };
-    if (localStorage.getItem("pg_in") === "1") fetch("/api/account", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "setLanguage", language: l }) }).then(done, done); else done(); };
+  const set = (l) => { localStorage.setItem("lang", l); location.reload(); };
   window.T = T; window.I18N = { lang, T, apply, set, dict: D };
   if (document.body && document.body.hasAttribute("data-i18n-auto")) apply(document.body);
 })();

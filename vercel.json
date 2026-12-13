@@ -1,12 +1,19 @@
 {
   "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/ANLEITUNG.md",
+      "destination": "/",
+      "permanent": false
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob: https://i.ytimg.com https://*.supabase.co; frame-src https://www.youtube-nocookie.com; connect-src 'self' https://*.supabase.co; object-src 'none'; media-src 'self' blob: https://*.supabase.co; worker-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests"
+          "value": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://i.ytimg.com; media-src 'self'; frame-src https://www.youtube-nocookie.com; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests"
         },
         {
           "key": "X-Content-Type-Options",
@@ -27,35 +34,8 @@
         {
           "key": "Strict-Transport-Security",
           "value": "max-age=31536000; includeSubDomains"
-        },
-        {
-          "key": "Cross-Origin-Opener-Policy",
-          "value": "same-origin"
         }
       ]
-    }
-  ],
-  "rewrites": [
-    {
-      "source": "/api/content.js",
-      "destination": "/api/content"
-    }
-  ],
-  "redirects": [
-    {
-      "source": "/SETUP.md",
-      "destination": "/",
-      "permanent": false
-    },
-    {
-      "source": "/supabase/:path*",
-      "destination": "/",
-      "permanent": false
-    },
-    {
-      "source": "/scripts/:path*",
-      "destination": "/",
-      "permanent": false
     }
   ]
 }
