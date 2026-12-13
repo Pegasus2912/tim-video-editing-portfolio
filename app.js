@@ -60,7 +60,7 @@ function priceCard(p) {
   if (p.hot) c.append(el("span", "tag", "RECOMMENDED"));
   c.append(el("h3", null, p.name));
   const de = window.I18N && I18N.lang === "de", pr = el("div", "price");
-  pr.textContent = "€" + p.price.toLocaleString(de ? "de-DE" : "en-US"); pr.append(el("small", null, " / month")); // German: 1.790, English: 1,790
+  pr.textContent = de ? p.price.toLocaleString("de-DE") + " €" : "€" + p.price.toLocaleString("en-US"); pr.append(el("small", null, " / month")); // German: 1.790 € / Monat, English: €1,790 / month
   c.append(pr, list(p.items), orderBtn());
   return c;
 }

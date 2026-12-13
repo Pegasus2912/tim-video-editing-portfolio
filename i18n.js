@@ -116,7 +116,7 @@
     "How the packages work": "So funktionieren die Pakete",
     "The monthly hours include editing, communication, revisions, exports and all other project-related work.": "Die Monatsstunden umfassen Schnitt, Kommunikation, Korrekturen, Exporte und alle weiteren projektbezogenen Arbeiten.",
     "How many videos are completed each month depends on their complexity and the hours available.": "Wie viele Videos pro Monat fertig werden, hängt von ihrer Komplexität und den verfügbaren Stunden ab.",
-    "Additional hours: €65 per hour, only after your approval before the work begins.": "Zusätzliche Stunden: 65 € pro Stunde, nur nach deiner Freigabe vor Beginn der Arbeit.",
+    "Additional hours: €65 per hour, only after your approval before the work begins.": "Zusätzliche Stunden: 65 € / Stunde, nur nach deiner Freigabe vor Beginn der Arbeit.",
     "Unused hours expire at the end of the billing month and cannot be carried over.": "Nicht genutzte Stunden verfallen am Ende des Abrechnungsmonats und können nicht übertragen werden.",
     "Minimum term of 3 months, then cancellable with 1 month's notice.": "Mindestlaufzeit 3 Monate, danach mit einer Frist von 1 Monat kündbar.",
     "Payment monthly in advance.": "Zahlung monatlich im Voraus.",     "Your Content.": "Dein Content.", "Hey! I’m Tim, the editor behind TB Visuals.": "Hey! Ich bin Tim, der Editor hinter TB Visuals.",
