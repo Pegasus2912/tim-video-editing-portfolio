@@ -216,5 +216,6 @@ h1,h2{font-family:ui-serif,Georgia,"Iowan Old Style","Palatino Linotype",serif;f
 .terms li{position:relative;padding-left:18px}.terms li:before{content:"";position:absolute;left:0;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--p)}
 @media(max-width:760px){.terms{padding:20px}.terms ul{grid-template-columns:1fr}}
 
-/* temporary: makes the unconfirmed VAT text stand out until it is final */
-.vat-placeholder{color:#f8d46b!important}
+
+/* temporary: pricing "on request" box (same card style as the rest of the site) */
+.on-request{max-width:640px;display:block}.on-request h3{font-size:1.35rem;margin-bottom:10px}.on-request p{color:var(--mu);margin-bottom:22px}.on-request .btn{display:inline-block}

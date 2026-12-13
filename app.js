@@ -14,22 +14,15 @@ const CONFIG = {
   // VIDEOS, shown in this order. P(title, game, type, duration, source, optionalThumbnail)
   // game: "Valorant" | "Minecraft" | "Other"   type: "Short" (vertical) | "Video" (16:9)
   // source: 11-character YouTube ID, or a video file in the site root such as "/clip.mp4" (then add a poster image such as "/clip-poster.jpg" as 6th argument).
-  // Empty source = "Coming Soon". YouTube thumbnails load from i.ytimg.com unless you set your own.
+  // Empty source = "Coming Soon". Thumbnails are hosted on this website (folder /thumbs). Nothing is loaded from YouTube until a visitor clicks play.
   projects: [
-    P("Valorant Montage Short", "Valorant", "Short", "", "7B44hmiakzg"),
-    P("Valorant Montage Short", "Valorant", "Short", "", "JgmB7NDMo60"),
-    P("Minecraft Server Advertisement Short", "Minecraft", "Short", "", "NKDW2TMC3wQ"),
-    P("Minecraft Cheater Caught Short", "Minecraft", "Short", "", "wkA3Ethj0Mo"),
+    P("Valorant Montage Short", "Valorant", "Short", "", "7B44hmiakzg", "/thumbs/7B44hmiakzg.webp"),
+    P("Valorant Montage Short", "Valorant", "Short", "", "JgmB7NDMo60", "/thumbs/JgmB7NDMo60.webp"),
+    P("Minecraft Server Advertisement Short", "Minecraft", "Short", "", "NKDW2TMC3wQ", "/thumbs/NKDW2TMC3wQ.webp"),
+    P("Minecraft Cheater Caught Short", "Minecraft", "Short", "", "wkA3Ethj0Mo", "/thumbs/wkA3Ethj0Mo.webp"),
     P("Discord Bot Advertisement Short", "Other", "Short", "0:20", "/discord-bot-ad.mp4", "/discord-bot-ad-poster.jpg"),
-    P("Minecraft Trailer (1 Minute)", "Minecraft", "Video", "1:00", "xJP4jjOpkiQ"),
-    P("Minecraft Long-Form Video", "Minecraft", "Video", "", "wGCyaZ7YLY0"),
-  ],
-  // MONTHLY PACKAGES (internal pricing basis in EUR per month; extra hours €65). VAT display NOT final, see placeholders. Each package covers Short-Form AND Long-Form editing.
-  // id (unique), name, price, items (list); hot: true = highlighted "Recommended" package.
-  packages: [
-    { id: "starter", name: "Starter", price: 990, items: ["15 hours of editing & project work per month", "For creators and businesses getting started with regular content", "Short-form and long-form editing", "1 revision round per video", "Monthly overview of working hours"] },
-    { id: "creator", name: "Creator", price: 1790, items: ["30 hours of editing & project work per month", "For active creators and brands", "Short-form and long-form editing", "Advanced editing, effects and transitions", "2 revision rounds per video", "Monthly overview of working hours"] },
-    { id: "pro", name: "Pro", price: 2390, items: ["40 hours of editing & project work per month", "No fixed number of videos", "Short-form and long-form editing", "Individual editing styles", "Priority handling", "2 revision rounds per video", "Monthly overview of working hours"], hot: true },
+    P("Minecraft Trailer (1 Minute)", "Minecraft", "Video", "1:00", "xJP4jjOpkiQ", "/thumbs/xJP4jjOpkiQ.webp"),
+    P("Minecraft Long-Form Video", "Minecraft", "Video", "", "wGCyaZ7YLY0", "/thumbs/wGCyaZ7YLY0.webp"),
   ],
   why: [
     ["🎯","Experience across formats","Gaming, creator and promo content: I adapt the pacing to your audience."],
@@ -55,18 +48,9 @@ const goContact = () => { const a = el("a", "btn ghost", "Contact Me"); a.href =
 
 function list(items) { const ul = el("ul"); items.forEach((i) => ul.append(el("li", null, i))); return ul; }
 function orderBtn() { const b = el("a", "btn", "Contact me on Discord"); b.href = "#contact"; return b; } // no online ordering: prices are shown, contact goes through Discord
-function priceCard(p) {
-  const c = el("article", "card pc" + (p.hot ? " hot" : ""));
-  if (p.hot) c.append(el("span", "tag", "RECOMMENDED"));
-  c.append(el("h3", null, p.name));
-  const de = window.I18N && I18N.lang === "de", pr = el("div", "price");
-  pr.textContent = "€" + p.price.toLocaleString(de ? "de-DE" : "en-US"); pr.append(el("small", null, " / month")); // German: 1.790, English: 1,790
-  c.append(pr, el("p", "net vat-placeholder", "[PLACEHOLDER: VAT note, to be confirmed]") /* TODO before launch: replace with the confirmed VAT wording (Case 1: incl. 19% VAT + net for businesses, or Case 2: § 19 UStG) */, list(p.items), orderBtn());
-  return c;
-}
 CONFIG.services.forEach(([t, i]) => { const c = el("article", "card rv"); c.append(el("h3", null, t), list(i)); $("#services-grid").append(c); });
 /* Pricing: one set of monthly packages (Short-Form and Long-Form included in each) */
-$("#price-grid").replaceChildren(...CONFIG.packages.map(priceCard));
+// Pricing is temporarily shown as "available on request" (see index.html); no package cards are rendered.
 CONFIG.why.forEach(([i, t, d]) => { const c = el("article", "card rv"); c.append(el("div", "ic", i), el("h3", null, t), el("p", null, d)); $("#why-grid").append(c); });
 CONFIG.steps.forEach(([i, t, d], n) => { const li = el("li", "rv"); li.append(el("div", "ic", i), el("h3", null, `${n + 1}. ${T(t)}`), el("p", null, d)); $("#steps").append(li); });
 
@@ -83,7 +67,7 @@ function renderGallery() {
     const vert = p.type === "Short", ok = !!p.file || isYT(p.youtubeId);
     const card = el("article", "proj " + (vert ? "vert" : "wide")), b = el("button", "thumb");
     b.type = "button"; b.setAttribute("aria-label", (ok ? "Play " : "Coming soon: ") + p.title);
-    const src = p.thumb || (isYT(p.youtubeId) ? `https://i.ytimg.com/vi/${p.youtubeId}/hqdefault.jpg` : "");
+    const src = p.thumb; // local thumbnails only: no request to YouTube before the visitor clicks play
     const fallback = () => b.classList.add("t-none"); // clean neutral panel, no placeholder words
     if (src) { const im = el("img"); im.alt = ""; im.loading = "lazy"; im.addEventListener("error", () => { im.remove(); fallback(); }, { once: true }); im.src = src; b.append(im); } else fallback();
     b.append(el("span", "badge", vert ? "SHORT" : "VIDEO"));
