@@ -1,6 +1,6 @@
-# Pegasus2912: Portfolio-Version (nur Portfolio, Kontakt über Discord)
+# TBVisuals: Portfolio-Version (nur Portfolio, Kontakt über Discord)
 
-Diese Version braucht **kein Supabase, kein Stripe, keinen Login, keinen Admin und keinen api-Ordner**. Es ist eine reine Website, die Besucher ansehen können. Kontakt läuft nur über Discord (Name: Pegasus2912).
+Diese Version braucht **kein Supabase, kein Stripe, keinen Login, keinen Admin und keinen api-Ordner**. Es ist eine reine Website, die Besucher ansehen können. Kontakt läuft nur über Discord (Discord-Name: Pegasus2912).
 
 ## 1. Hochladen (ca. 5 Minuten)
 1. ZIP entpacken (Rechtsklick → "Alle extrahieren", NICHT aus dem ZIP-Fenster ziehen).

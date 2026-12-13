@@ -7,9 +7,9 @@ const CONFIG = {
     discord: "Pegasus2912",       // your Discord name (visitors can copy it with one click)
   },
   services: [
-    ["Long-Form Video Editing", ["YouTube videos","Gameplay editing","Funny moments","Highlights","Clean cuts and transitions","Sound effects","Background music","Engaging pacing"]],
+    ["Long-Form Video Editing", ["YouTube videos","Vlogs and talking-head videos","Gaming and highlight videos","Clean cuts and transitions","Sound effects","Background music","Engaging pacing"]],
     ["Short-Form Content", ["YouTube Shorts","TikTok videos","Vertical 9:16 editing","Captions and subtitles","Engaging cuts","Attention-grabbing openings","Sound effects and music"]],
-    ["Gaming Video Editing", ["Valorant gameplay","Minecraft gameplay","Gaming highlights","Funny moments","Compilation videos","Entertaining gaming content"]],
+    ["Promo & Brand Videos", ["Trailers and teasers","Ads for apps, servers and communities","Product and service videos","Social media clips for brands","Clean, on-brand look"]],
   ],
   // VIDEOS, shown in this order. P(title, game, type, duration, source, optionalThumbnail)
   // game: "Valorant" | "Minecraft" | "Other"   type: "Short" (vertical) | "Video" (16:9)
@@ -32,7 +32,7 @@ const CONFIG = {
     { id: "pro", name: "Pro", price: 2390, items: ["40 hours of editing & project work per month", "No fixed number of videos", "Short-form and long-form editing", "Individual editing styles", "Priority handling", "2 revision rounds per video", "Monthly overview of working hours"], hot: true },
   ],
   why: [
-    ["🎯","Focus on Valorant & Minecraft","I know these games, their pacing and what their audiences enjoy."],
+    ["🎯","Experience across formats","Gaming, creator and promo content: I adapt the pacing to your audience."],
     ["🎬","Good long-form editing","Clean cuts, sound design and pacing that holds attention."],
     ["⚡","Engaging, entertaining shorts","Hooks, captions and quick cuts built for Shorts and TikTok."],
     ["💬","Friendly communication","Clear, relaxed and respectful, from first message to delivery."],
@@ -41,7 +41,7 @@ const CONFIG = {
   ],
   steps: [
     ["✉️","Contact Me","Tell me about your project."],
-    ["📁","Send Your Footage","Provide your gameplay recordings and instructions."],
+    ["📁","Send Your Footage","Provide your recordings and instructions."],
     ["✂️","Editing","I edit your video according to your requirements."],
     ["📦","Delivery","Receive your finished video."],
   ],
