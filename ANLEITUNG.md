@@ -1,4 +1,4 @@
-# TBVisuals: Portfolio-Version (nur Portfolio, Kontakt über Discord)
+# TB Visuals: Portfolio-Version (nur Portfolio, Kontakt über Discord)
 
 Diese Version braucht **kein Supabase, kein Stripe, keinen Login, keinen Admin und keinen api-Ordner**. Es ist eine reine Website, die Besucher ansehen können. Kontakt läuft nur über Discord (Discord-Name: Pegasus2912).
 

@@ -119,7 +119,7 @@
     "Additional hours: €65 per hour, only after your approval before the work begins.": "Zusätzliche Stunden: 65 € pro Stunde, nur nach deiner Freigabe vor Beginn der Arbeit.",
     "Unused hours expire at the end of the billing month and cannot be carried over.": "Nicht genutzte Stunden verfallen am Ende des Abrechnungsmonats und können nicht übertragen werden.",
     "Minimum term of 3 months, then cancellable with 1 month's notice.": "Mindestlaufzeit 3 Monate, danach mit einer Frist von 1 Monat kündbar.",
-    "Payment monthly in advance.": "Zahlung monatlich im Voraus.",     "Your Content.": "Dein Content.", "Hey! I’m Tim, the editor behind TBVisuals.": "Hey! Ich bin Tim, der Editor hinter TBVisuals.",
+    "Payment monthly in advance.": "Zahlung monatlich im Voraus.",     "Your Content.": "Dein Content.", "Hey! I’m Tim, the editor behind TB Visuals.": "Hey! Ich bin Tim, der Editor hinter TB Visuals.",
     "I turn your footage into engaging videos and scroll-stopping Shorts that your audience loves.": "Ich mache aus deinem Material packende Videos und Shorts, die dein Publikum liebt.",
     "For creators, brands and businesses: YouTube videos, Shorts, trailers and promo content.": "Für Creator, Marken und Unternehmen: YouTube-Videos, Shorts, Trailer und Werbevideos.",
     "I’ve been editing videos since 2021: YouTube videos, Shorts, trailers and promo videos for creators, communities and businesses.": "Ich schneide seit 2021 Videos: YouTube-Videos, Shorts, Trailer und Werbevideos für Creator, Communities und Unternehmen.",
@@ -128,7 +128,7 @@
     "Vlogs and talking-head videos": "Vlogs und Talking-Head-Videos", "Gaming and highlight videos": "Gaming- und Highlight-Videos",
     "Promo & Brand Videos": "Werbe- & Markenvideos", "Trailers and teasers": "Trailer und Teaser", "Ads for apps, servers and communities": "Werbung für Apps, Server und Communities", "Product and service videos": "Produkt- und Dienstleistungsvideos", "Social media clips for brands": "Social-Media-Clips für Marken", "Clean, on-brand look": "Sauberer Look passend zur Marke",
     "Experience across formats": "Erfahrung mit vielen Formaten", "Gaming, creator and promo content: I adapt the pacing to your audience.": "Gaming-, Creator- und Werbe-Content: Ich passe das Tempo an dein Publikum an.",
-    "Provide your recordings and instructions.": "Schick mir deine Aufnahmen und Anweisungen.", "TBVisuals, back to top": "TBVisuals, nach oben",
+    "Provide your recordings and instructions.": "Schick mir deine Aufnahmen und Anweisungen.", "TB Visuals, back to top": "TB Visuals, nach oben",
     "Pricing available on request": "Preise auf Anfrage", "Send me a short message about your project and I will get back to you with a tailored offer.": "Schreib mir kurz, worum es in deinem Projekt geht, und ich melde mich mit einem passenden Angebot.",
     // admin
     "Sign in": "Anmelden", "Continue": "Weiter", "Sign-in failed.": "Anmeldung fehlgeschlagen.", "Session expired. Please sign in again.": "Sitzung abgelaufen. Bitte erneut anmelden.", "Two-factor code": "Zwei-Faktor-Code", "6-digit code": "6-stelliger Code", "Verify": "Bestätigen",
