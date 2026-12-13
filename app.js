@@ -24,6 +24,13 @@ const CONFIG = {
     P("Minecraft Trailer (1 Minute)", "Minecraft", "Video", "1:00", "xJP4jjOpkiQ", "/thumbs/xJP4jjOpkiQ.webp"),
     P("Minecraft Long-Form Video", "Minecraft", "Video", "", "wGCyaZ7YLY0", "/thumbs/wGCyaZ7YLY0.webp"),
   ],
+  // MONTHLY PACKAGES (internal pricing basis in EUR per month; extra hours €65). VAT treatment still being confirmed (see note under the cards). Each package covers Short-Form AND Long-Form editing.
+  // id (unique), name, price, items (list); hot: true = highlighted "Recommended" package.
+  packages: [
+    { id: "starter", name: "Starter", price: 990, items: ["15 hours of editing & project work per month", "For creators and businesses getting started with regular content", "Short-form and long-form editing", "1 revision round per video", "Monthly overview of working hours"] },
+    { id: "creator", name: "Creator", price: 1790, items: ["30 hours of editing & project work per month", "For active creators and brands", "Short-form and long-form editing", "Advanced editing, effects and transitions", "2 revision rounds per video", "Monthly overview of working hours"] },
+    { id: "pro", name: "Pro", price: 2390, items: ["40 hours of editing & project work per month", "No fixed number of videos", "Short-form and long-form editing", "Individual editing styles", "Priority handling", "2 revision rounds per video", "Monthly overview of working hours"], hot: true },
+  ],
   why: [
     ["🎯","Experience across formats","Gaming, creator and promo content: I adapt the pacing to your audience."],
     ["🎬","Good long-form editing","Clean cuts, sound design and pacing that holds attention."],
@@ -48,9 +55,18 @@ const goContact = () => { const a = el("a", "btn ghost", "Contact Me"); a.href =
 
 function list(items) { const ul = el("ul"); items.forEach((i) => ul.append(el("li", null, i))); return ul; }
 function orderBtn() { const b = el("a", "btn", "Contact me on Discord"); b.href = "#contact"; return b; } // no online ordering: prices are shown, contact goes through Discord
+function priceCard(p) {
+  const c = el("article", "card pc" + (p.hot ? " hot" : ""));
+  if (p.hot) c.append(el("span", "tag", "RECOMMENDED"));
+  c.append(el("h3", null, p.name));
+  const de = window.I18N && I18N.lang === "de", pr = el("div", "price");
+  pr.textContent = "€" + p.price.toLocaleString(de ? "de-DE" : "en-US"); pr.append(el("small", null, " / month")); // German: 1.790, English: 1,790
+  c.append(pr, list(p.items), orderBtn());
+  return c;
+}
 CONFIG.services.forEach(([t, i]) => { const c = el("article", "card rv"); c.append(el("h3", null, t), list(i)); $("#services-grid").append(c); });
 /* Pricing: one set of monthly packages (Short-Form and Long-Form included in each) */
-// Pricing is temporarily shown as "available on request" (see index.html); no package cards are rendered.
+$("#price-grid").replaceChildren(...CONFIG.packages.map(priceCard));
 CONFIG.why.forEach(([i, t, d]) => { const c = el("article", "card rv"); c.append(el("div", "ic", i), el("h3", null, t), el("p", null, d)); $("#why-grid").append(c); });
 CONFIG.steps.forEach(([i, t, d], n) => { const li = el("li", "rv"); li.append(el("div", "ic", i), el("h3", null, `${n + 1}. ${T(t)}`), el("p", null, d)); $("#steps").append(li); });
 
