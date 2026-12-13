@@ -207,3 +207,11 @@ h1,h2{font-family:ui-serif,Georgia,"Iowan Old Style","Palatino Linotype",serif;f
 
 /* monthly price: "EUR 35 / month" */
 .pc .price small{display:inline;font-size:.95rem;font-weight:400;color:var(--mu);-webkit-text-fill-color:var(--mu);margin-left:2px}
+
+/* pricing: hours-based packages, short terms list (uses the existing colours and spacing) */
+.price-lead{color:var(--mu);max-width:640px;margin:-18px 0 30px}
+.pc .net{color:var(--mu);font-size:.82rem;margin:-10px 0 16px}
+.terms{margin-top:34px;padding:26px 28px;border:1px solid var(--line);border-radius:18px;background:var(--bg2)}
+.terms h3{font-size:1.1rem;margin-bottom:12px}.terms ul{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px 32px;color:var(--mu);font-size:.93rem}
+.terms li{position:relative;padding-left:18px}.terms li:before{content:"";position:absolute;left:0;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--p)}
+@media(max-width:760px){.terms{padding:20px}.terms ul{grid-template-columns:1fr}}

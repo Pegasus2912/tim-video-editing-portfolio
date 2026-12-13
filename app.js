@@ -24,16 +24,12 @@ const CONFIG = {
     P("Minecraft Trailer (1 Minute)", "Minecraft", "Video", "1:00", "xJP4jjOpkiQ"),
     P("Minecraft Long-Form Video", "Minecraft", "Video", "", "wGCyaZ7YLY0"),
   ],
-  // MONTHLY PACKAGES (price in EUR per month). Edit freely: id (unique), name, price, items (list), hot: true = "popular" badge.
-  pricesShort: [
-    { id: "shorts-starter", name: "Shorts Starter", price: 35, items: ["8 Shorts per month", "Basic cuts", "Simple subtitles", "Basic sound effects"] },
-    { id: "shorts-creator", name: "Shorts Creator", price: 140, items: ["16 Shorts per month", "Animated captions", "Sound effects", "Better pacing"], hot: true },
-    { id: "shorts-pro", name: "Shorts Pro", price: 390, items: ["30 Shorts per month", "Detailed editing", "Advanced captions", "More effects", "Polished final result"] },
-  ],
-  pricesLong: [
-    { id: "long-starter", name: "Long-Form Starter", price: 45, items: ["2 videos per month (up to 10 min each)", "Clean cuts and transitions", "Sound effects", "Background music"] },
-    { id: "long-creator", name: "Long-Form Creator", price: 85, items: ["4 videos per month (up to 10 min each)", "More detailed editing", "Sound effects", "Background music", "Better pacing"], hot: true },
-    { id: "long-pro", name: "Long-Form Pro", price: 140, items: ["4 videos per month (up to 20 min each)", "Detailed editing", "Advanced cuts", "Sound effects", "More polished editing"] },
+  // MONTHLY PACKAGES (net price in EUR per month). Each package covers Short-Form AND Long-Form editing.
+  // id (unique), name, price, items (list); hot: true = highlighted "Recommended" package.
+  packages: [
+    { id: "starter", name: "Starter", price: 990, items: ["15 hours of editing & project work per month", "For creators and businesses getting started with regular content", "Short-form and long-form editing", "1 revision round per video", "Monthly overview of working hours"] },
+    { id: "creator", name: "Creator", price: 1790, items: ["30 hours of editing & project work per month", "For active creators and brands", "Short-form and long-form editing", "Advanced editing, effects and transitions", "2 revision rounds per video", "Monthly overview of working hours"] },
+    { id: "pro", name: "Pro", price: 2390, items: ["40 hours of editing & project work per month", "No fixed number of videos", "Short-form and long-form editing", "Individual editing styles", "Priority handling", "2 revision rounds per video", "Monthly overview of working hours"], hot: true },
   ],
   why: [
     ["🎯","Focus on Valorant & Minecraft","I know these games, their pacing and what their audiences enjoy."],
@@ -61,20 +57,16 @@ function list(items) { const ul = el("ul"); items.forEach((i) => ul.append(el("l
 function orderBtn() { const b = el("a", "btn", "Contact me on Discord"); b.href = "#contact"; return b; } // no online ordering: prices are shown, contact goes through Discord
 function priceCard(p) {
   const c = el("article", "card pc" + (p.hot ? " hot" : ""));
-  if (p.hot) c.append(el("span", "tag", "POPULAR"));
+  if (p.hot) c.append(el("span", "tag", "RECOMMENDED"));
   c.append(el("h3", null, p.name));
-  const pr = el("div", "price", "€" + p.price); pr.append(el("small", null, " / month")); c.append(pr, list(p.items), orderBtn());
+  const de = window.I18N && I18N.lang === "de", pr = el("div", "price");
+  pr.textContent = "€" + p.price.toLocaleString(de ? "de-DE" : "en-US"); pr.append(el("small", null, " / month")); // German: 1.790, English: 1,790
+  c.append(pr, el("p", "net", "net, plus VAT where applicable"), list(p.items), orderBtn());
   return c;
 }
 CONFIG.services.forEach(([t, i]) => { const c = el("article", "card rv"); c.append(el("h3", null, t), list(i)); $("#services-grid").append(c); });
-/* Pricing toggle */
-const PRICES = { short: CONFIG.pricesShort, long: CONFIG.pricesLong }, pg = $("#price-grid"), tg = $("#toggle");
-pg.replaceChildren(...PRICES.short.map(priceCard));
-tg.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
-  const m = b.dataset.m; if (tg.dataset.m === m) return;
-  tg.dataset.m = m; tg.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b));
-  pg.classList.add("out"); setTimeout(() => { pg.replaceChildren(...PRICES[m].map(priceCard)); pg.classList.remove("out"); }, 220);
-}));
+/* Pricing: one set of monthly packages (Short-Form and Long-Form included in each) */
+$("#price-grid").replaceChildren(...CONFIG.packages.map(priceCard));
 CONFIG.why.forEach(([i, t, d]) => { const c = el("article", "card rv"); c.append(el("div", "ic", i), el("h3", null, t), el("p", null, d)); $("#why-grid").append(c); });
 CONFIG.steps.forEach(([i, t, d], n) => { const li = el("li", "rv"); li.append(el("div", "ic", i), el("h3", null, `${n + 1}. ${T(t)}`), el("p", null, d)); $("#steps").append(li); });
 
@@ -158,7 +150,7 @@ topBtn.addEventListener("click", () => scrollTo({ top: 0, behavior: matchMedia("
 burger.addEventListener("click", () => { const o = menu.classList.toggle("open"); burger.setAttribute("aria-expanded", o); });
 menu.addEventListener("click", (e) => { if (e.target.closest("a")) { menu.classList.remove("open"); burger.setAttribute("aria-expanded", "false"); } });
 /* Scroll animations */
-document.querySelectorAll("section:not(.hero) :is(h2,.eyebrow,.sub,.note,.filters,.toggle)").forEach((n) => n.classList.add("rv"));
+document.querySelectorAll("section:not(.hero) :is(h2,.eyebrow,.sub,.note,.filters,.price-lead,.terms)").forEach((n) => n.classList.add("rv"));
 $(".about > div:first-child").classList.add("rv", "l"); $(".about .txt").classList.add("rv", "r"); $(".glass.center").classList.add("rv", "z");
 const io = new IntersectionObserver((es) => es.forEach((e) => {
   if (!e.isIntersecting) return; const n = e.target; n.classList.add("in"); io.unobserve(n);
