@@ -24,7 +24,7 @@ const CONFIG = {
     P("Minecraft Trailer (1 Minute)", "Minecraft", "Video", "1:00", "xJP4jjOpkiQ", "/thumbs/xJP4jjOpkiQ.webp"),
     P("Minecraft Long-Form Video", "Minecraft", "Video", "", "wGCyaZ7YLY0", "/thumbs/wGCyaZ7YLY0.webp"),
   ],
-  // MONTHLY PACKAGES (internal pricing basis in EUR per month; extra hours €65). VAT treatment still being confirmed (see note under the cards). Each package covers Short-Form AND Long-Form editing.
+  // MONTHLY PACKAGES (internal pricing basis in EUR per month; extra hours €65). Small business (§ 19 UStG): no VAT charged, see note under the cards. Each package covers Short-Form AND Long-Form editing.
   // id (unique), name, price, items (list); hot: true = highlighted "Recommended" package.
   packages: [
     { id: "starter", name: "Starter", price: 990, items: ["15 hours of editing & project work per month", "For creators and businesses getting started with regular content", "Short-form and long-form editing", "1 revision round per video", "Monthly overview of working hours"] },
