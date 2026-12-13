@@ -24,7 +24,7 @@ const CONFIG = {
     P("Minecraft Trailer (1 Minute)", "Minecraft", "Video", "1:00", "xJP4jjOpkiQ"),
     P("Minecraft Long-Form Video", "Minecraft", "Video", "", "wGCyaZ7YLY0"),
   ],
-  // MONTHLY PACKAGES (net price in EUR per month). Each package covers Short-Form AND Long-Form editing.
+  // MONTHLY PACKAGES (internal pricing basis in EUR per month; extra hours €65). VAT display NOT final, see placeholders. Each package covers Short-Form AND Long-Form editing.
   // id (unique), name, price, items (list); hot: true = highlighted "Recommended" package.
   packages: [
     { id: "starter", name: "Starter", price: 990, items: ["15 hours of editing & project work per month", "For creators and businesses getting started with regular content", "Short-form and long-form editing", "1 revision round per video", "Monthly overview of working hours"] },
@@ -61,7 +61,7 @@ function priceCard(p) {
   c.append(el("h3", null, p.name));
   const de = window.I18N && I18N.lang === "de", pr = el("div", "price");
   pr.textContent = "€" + p.price.toLocaleString(de ? "de-DE" : "en-US"); pr.append(el("small", null, " / month")); // German: 1.790, English: 1,790
-  c.append(pr, el("p", "net", "net, plus VAT where applicable"), list(p.items), orderBtn());
+  c.append(pr, el("p", "net vat-placeholder", "[PLACEHOLDER: VAT note, to be confirmed]") /* TODO before launch: replace with the confirmed VAT wording (Case 1: incl. 19% VAT + net for businesses, or Case 2: § 19 UStG) */, list(p.items), orderBtn());
   return c;
 }
 CONFIG.services.forEach(([t, i]) => { const c = el("article", "card rv"); c.append(el("h3", null, t), list(i)); $("#services-grid").append(c); });
