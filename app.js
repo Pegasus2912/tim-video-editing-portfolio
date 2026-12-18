@@ -51,25 +51,39 @@ const CONFIG = {
 
 const $ = (s) => document.querySelector(s);
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = T(text); return n; }; // textContent only: no HTML injection
-const safeUrl = (u) => { try { const x = new URL(u); return x.protocol === "https:" ? x.href : "#"; } catch { return "#"; } };
-const goContact = () => { const a = el("a", "btn ghost", "Contact Me"); a.href = "#contact"; return a; };
+const DE = !!(window.I18N && I18N.lang === "de");
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const pad2 = (n) => String(n).padStart(2, "0");
 
+/* Rich text with italic accents (built from nodes, both languages) */
+const rich = (node, parts) => node.replaceChildren(...parts.map(([t, em]) => { if (!em) return document.createTextNode(t); const e = document.createElement("em"); e.textContent = t; return e; }));
+rich($("#statement"), DE
+  ? [["Ich mache aus deinem Rohmaterial "], ["packende Videos", 1], [" und Shorts, bei denen man "], ["nicht weiterscrollt.", 1]]
+  : [["I turn your footage into "], ["engaging videos", 1], [" and Shorts that people "], ["don’t scroll past.", 1]]);
+rich($("#contact-h"), DE ? [["Lass uns etwas "], ["Großes schaffen.", 1]] : [["Let’s create "], ["something great.", 1]]);
+
+/* Marquee (decorative, duplicated once for a seamless loop) */
+const MQ = ["Long-Form", "Shorts", "TikTok", "Trailers", "Promo Videos", "Captions", "Sound Design", "Pacing"];
+const mq = $("#mq"); [0, 1].forEach(() => MQ.forEach((w) => mq.append(el("span", null, w))));
+
+/* Price cards */
 function list(items) { const ul = el("ul"); items.forEach((i) => ul.append(el("li", null, i))); return ul; }
-function orderBtn() { const b = el("a", "btn", "Contact me on Discord"); b.href = "#contact"; return b; } // no online ordering: prices are shown, contact goes through Discord
 function priceCard(p) {
-  const c = el("article", "card pc" + (p.hot ? " hot" : ""));
+  const c = el("article", "pc rv" + (p.hot ? " hot" : ""));
   if (p.hot) c.append(el("span", "tag", "RECOMMENDED"));
   c.append(el("h3", null, p.name));
-  const de = window.I18N && I18N.lang === "de", pr = el("div", "price");
-  pr.textContent = de ? p.price.toLocaleString("de-DE") + " €" : "€" + p.price.toLocaleString("en-US"); pr.append(el("small", null, " / month")); // German: 1.790 € / Monat, English: €1,790 / month
-  c.append(pr, list(p.items), orderBtn());
+  const pr = el("div", "price");
+  pr.textContent = DE ? p.price.toLocaleString("de-DE") + " €" : "€" + p.price.toLocaleString("en-US"); pr.append(el("small", null, " / month")); // German: 1.790 € / Monat, English: €1,790 / month
+  const b = el("a", "btn", "Contact me on Discord"); b.href = "#contact";
+  c.append(pr, list(p.items), b);
   return c;
 }
-CONFIG.services.forEach(([t, i]) => { const c = el("article", "card rv"); c.append(el("h3", null, t), list(i)); $("#services-grid").append(c); });
-/* Pricing: one set of monthly packages (Short-Form and Long-Form included in each) */
 $("#price-grid").replaceChildren(...CONFIG.packages.map(priceCard));
-CONFIG.why.forEach(([i, t, d]) => { const c = el("article", "card rv"); c.append(el("div", "ic", i), el("h3", null, t), el("p", null, d)); $("#why-grid").append(c); });
-CONFIG.steps.forEach(([i, t, d], n) => { const li = el("li", "rv"); li.append(el("div", "ic", i), el("h3", null, `${n + 1}. ${T(t)}`), el("p", null, d)); $("#steps").append(li); });
+
+/* Services, why, process */
+CONFIG.services.forEach(([t, i], n) => { const r = el("article", "svc-row rv"); r.append(el("span", "num", `${pad2(n + 1)} / ${pad2(CONFIG.services.length)}`), el("h3", null, t), list(i)); $("#services-grid").append(r); });
+CONFIG.why.forEach(([, t, d], n) => { const c = el("article", "rv"); c.append(el("span", "n", pad2(n + 1)), el("h3", null, t), el("p", null, d)); $("#why-grid").append(c); });
+CONFIG.steps.forEach(([, t, d], n) => { const li = el("li", "rv"); li.append(el("span", "tcode", `00:0${n}:00 · ${T("Step")} ${n + 1}`), el("h3", null, t), el("p", null, d)); $("#steps").append(li); });
 
 /* Portfolio */
 const cats = ["All", "Valorant", "Minecraft", "Other"], gal = $("#gallery");
@@ -78,19 +92,18 @@ const match = (p, c) => c === "All" || p.cat === c;
 const isYT = (id) => /^[\w-]{11}$/.test(id);
 function renderGallery() {
   gal.replaceChildren();
-  const list = CONFIG.projects.filter((p) => match(p, active));
-  $("#gstat").textContent = T(`Showing ${list.length} project${list.length === 1 ? "" : "s"}: ${active}`);
+  const items = CONFIG.projects.filter((p) => match(p, active));
+  $("#gstat").textContent = T(`Showing ${items.length} project${items.length === 1 ? "" : "s"}: ${active}`);
   let firstWide = true;
-  list.forEach((p) => {
+  items.forEach((p) => {
     const vert = p.type === "Short", ok = !!p.file || isYT(p.youtubeId);
     const card = el("article", "proj " + (vert ? "vert" : "wide")), b = el("button", "thumb");
-    b.type = "button"; b.setAttribute("aria-label", (ok ? "Play " : "Coming soon: ") + p.title);
-    const src = p.thumb; // local thumbnails only: no request to YouTube before the visitor clicks play
-    const fallback = () => b.classList.add("t-none"); // clean neutral panel, no placeholder words
-    if (src) { const im = el("img"); im.alt = ""; im.loading = "lazy"; im.addEventListener("error", () => { im.remove(); fallback(); }, { once: true }); im.src = src; b.append(im); } else fallback();
+    card.dataset.c = p.cat;
+    b.type = "button"; b.setAttribute("aria-label", T((ok ? "Play " : "Coming soon: ") + p.title));
+    if (p.thumb) { const im = el("img"); im.alt = ""; im.loading = "lazy"; im.decoding = "async"; im.addEventListener("error", () => { im.remove(); b.classList.add("t-none"); }, { once: true }); im.src = p.thumb; b.append(im); } else b.classList.add("t-none"); // local thumbnails only: nothing is loaded from YouTube before a click
     b.append(el("span", "badge", vert ? "SHORT" : "VIDEO"));
     if (p.dur) b.append(el("span", "dur", p.dur));
-    b.append(el("span", "play", "▶")); b.addEventListener("click", () => openModal(p));
+    b.append(el("span", "play")); b.addEventListener("click", () => openModal(p));
     const body = el("div", "pb"); body.append(el("span", "cat", p.cat + " · " + p.type), el("h3", null, p.title));
     if (!vert && firstWide) { card.classList.add("row-start"); firstWide = false; } // long-form videos start on their own row, side by side
     card.append(b, body); gal.append(card);
@@ -98,33 +111,34 @@ function renderGallery() {
 }
 cats.forEach((c) => {
   const b = el("button", "chip", c); b.type = "button"; b.setAttribute("aria-pressed", c === active);
-  b.append(el("em", null, String(CONFIG.projects.filter((p) => match(p, c)).length)));
+  b.append(el("em", null, pad2(CONFIG.projects.filter((p) => match(p, c)).length)));
   b.addEventListener("click", () => {
     if (active === c) return; active = c;
     document.querySelectorAll(".chip").forEach((x) => x.setAttribute("aria-pressed", x === b));
-    gal.classList.add("out"); setTimeout(() => { renderGallery(); gal.classList.remove("out"); }, 200);
+    if (reduced) return renderGallery();
+    gal.classList.add("out"); setTimeout(() => { renderGallery(); gal.classList.remove("out"); }, 180);
   });
   $("#filters").append(b);
 });
 renderGallery();
+$("#reel-play").addEventListener("click", () => openModal(CONFIG.projects[0]));
 
-/* Modal: placeholders show "Coming Soon"; real IDs load a click-to-play YouTube embed */
+/* Video modal: self-hosted MP4, or YouTube (youtube-nocookie) only after a click */
 const modal = $("#modal"); let lastFocus;
-const setInert = (on) => ["#main", "#nav", ".foot", "#top-btn"].forEach((s) => { const n = $(s); if (n) on ? n.setAttribute("inert", "") : n.removeAttribute("inert"); });
+const setInert = (on) => ["#main", "#nav", ".foot"].forEach((s) => { const n = $(s); if (n) on ? n.setAttribute("inert", "") : n.removeAttribute("inert"); });
 const soonBox = (t, s) => { const d = el("div", "soon-in"); d.append(el("p", "soon-t", t), el("p", null, s)); return d; };
 function openModal(p) {
-  lastFocus = document.activeElement; $("#m-title").textContent = p.title;
+  lastFocus = document.activeElement; $("#m-title").textContent = T(p.title);
   const box = $("#m-vid"), yt = isYT(p.youtubeId), vert = p.type === "Short";
   box.classList.toggle("soon", !yt && !p.file); box.classList.toggle("v", vert); $(".m-box").classList.toggle("v", vert);
   if (p.file) {
     const v = el("video"), s = el("source"); v.controls = true; v.playsInline = true; v.preload = "auto"; if (p.thumb) v.poster = p.thumb; v.setAttribute("controlslist", "nodownload");
     s.src = p.file; s.type = "video/mp4"; v.append(s);
-    const fail = () => { box.classList.add("soon"); box.replaceChildren(soonBox("Video could not be loaded", "The file " + p.file + " is missing or unreadable. Please try again later.")); console.warn("Video failed to load:", p.file); };
+    const fail = () => { box.classList.add("soon"); box.replaceChildren(soonBox("Video could not be loaded", "The file " + p.file + " is missing or unreadable. Please try again later.")); };
     v.addEventListener("error", fail); s.addEventListener("error", fail); box.replaceChildren(v); v.play().catch(() => {});
-  }
-  else if (yt) {
+  } else if (yt) {
     const f = el("iframe"); f.src = `https://www.youtube-nocookie.com/embed/${p.youtubeId}?autoplay=1&rel=0`;
-    f.title = p.title; f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen = true; f.referrerPolicy = "strict-origin-when-cross-origin";
+    f.title = T(p.title); f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen = true; f.referrerPolicy = "strict-origin-when-cross-origin";
     box.replaceChildren(f);
   } else box.replaceChildren(soonBox("Coming Soon", "This project video will be added soon."));
   setInert(true); document.body.classList.add("lock"); modal.hidden = false; $("#m-x").focus();
@@ -135,75 +149,45 @@ modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); }
 document.addEventListener("keydown", (e) => {
   if (modal.hidden) return;
   if (e.key === "Escape") return closeModal();
-  if (e.key === "Tab") { const f = [...modal.querySelectorAll("button,iframe")], i = f.indexOf(document.activeElement);
+  if (e.key === "Tab") { const f = [...modal.querySelectorAll("button,iframe,video")], i = f.indexOf(document.activeElement);
     if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); } }
 });
 
 /* Contact: Discord only */
-const C = CONFIG.contact, row = $("#contact-row");
+const C = CONFIG.contact;
 const dc = el("button", "btn", "Copy my Discord name"); dc.type = "button"; dc.setAttribute("aria-describedby", "toast");
 dc.addEventListener("click", async () => { let m = "Discord username: " + C.discord; try { await navigator.clipboard.writeText(C.discord); m += " (copied to clipboard)"; } catch {} $("#toast").textContent = T(m); });
-row.append(dc); $("#c-dc").textContent = C.discord;
-
-/* UI behaviour */
-$("#yr").textContent = new Date().getFullYear();
-const nav = $("#nav"), topBtn = $("#top-btn"), menu = $("#menu"), burger = $("#burger");
-addEventListener("scroll", () => { nav.classList.toggle("s", scrollY > 30); topBtn.classList.toggle("on", scrollY > 600); }, { passive: true });
-topBtn.addEventListener("click", () => scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
-burger.addEventListener("click", () => { const o = menu.classList.toggle("open"); burger.setAttribute("aria-expanded", o); });
-menu.addEventListener("click", (e) => { if (e.target.closest("a")) { menu.classList.remove("open"); burger.setAttribute("aria-expanded", "false"); } });
-/* Scroll animations */
-document.querySelectorAll("section:not(.hero) :is(h2,.eyebrow,.sub,.note,.filters,.price-lead,.terms)").forEach((n) => n.classList.add("rv"));
-$(".about > div:first-child").classList.add("rv", "l"); $(".about .txt").classList.add("rv", "r"); $(".glass.center").classList.add("rv", "z");
-const io = new IntersectionObserver((es) => es.forEach((e) => {
-  if (!e.isIntersecting) return; const n = e.target; n.classList.add("in"); io.unobserve(n);
-  setTimeout(() => { n.classList.remove("rv", "in", "l", "r", "z", "reveal"); n.style.transitionDelay = ""; }, 1600); // frees hover transitions afterwards
-}), { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
-document.querySelectorAll(".reveal,.rv").forEach((n) => { n.style.transitionDelay = Math.min([...n.parentNode.children].indexOf(n), 5) * 90 + "ms"; io.observe(n); });
-const so = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && e.target.classList.add("seen")), { threshold: 0.1 });
-document.querySelectorAll(".sec").forEach((s) => so.observe(s));
-
-/* Active nav link, scroll progress, cursor glow */
-const links = [...menu.querySelectorAll("a:not(.btn)")];
-const ao = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) links.forEach((a) => { const on = a.hash === "#" + e.target.id; a.classList.toggle("act", on); if (on) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); }); }), { rootMargin: "-45% 0px -50% 0px" });
-["about", "services", "work", "pricing", "why", "process", "contact"].forEach((id) => ao.observe($("#" + id)));
-const root = document.documentElement;
-addEventListener("scroll", () => root.style.setProperty("--sp", scrollY / Math.max(1, root.scrollHeight - innerHeight)), { passive: true });
-addEventListener("pointermove", (e) => { root.style.setProperty("--gx", e.clientX + "px"); root.style.setProperty("--gy", e.clientY + "px"); }, { passive: true });
-
-/* Footer links */
+$("#contact-row").append(dc); $("#c-dc").textContent = C.discord;
 [["Discord", "#contact"]].forEach(([t, h]) => { const li = el("li"), x = el("a", null, t); x.href = h; li.append(x); $("#f-con").append(li); });
+$("#yr").textContent = new Date().getFullYear();
 
-/* Hero particles (skipped for reduced motion; paused off-screen) */
-(function () {
-  const c = $("#fx"); if (!c || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const x = c.getContext("2d"); if (!x) return; let w, h, ps = [], run = true;
-  const init = () => { w = c.width = c.offsetWidth; h = c.height = c.offsetHeight;
-    ps = Array.from({ length: w < 700 ? 28 : 60 }, () => ({ x: Math.random() * w, y: Math.random() * h, r: Math.random() * 1.8 + 0.4, v: Math.random() * 0.35 + 0.08, d: Math.random() * 2 - 1, c: Math.random() < 0.5 ? "139,92,246" : "59,130,246", a: Math.random() * 0.6 + 0.2 })); };
-  init(); addEventListener("resize", init);
-  new IntersectionObserver((e) => { run = e[0].isIntersecting; }).observe(c);
-  (function f(t) {
-    if (run) { x.clearRect(0, 0, w, h);
-      for (const p of ps) { p.y -= p.v; p.x += Math.sin(t / 2000 + p.d * 6) * 0.25; if (p.y < -5) { p.y = h + 5; p.x = Math.random() * w; }
-        x.beginPath(); x.fillStyle = `rgba(${p.c},${p.a * (0.6 + 0.4 * Math.sin(t / 900 + p.d * 9))})`; x.arc(p.x, p.y, p.r, 0, 6.3); x.fill(); } }
-    requestAnimationFrame(f);
-  })(0);
-})();
+/* Navigation: solid background after the hero top (observer instead of a scroll listener) */
+const nav = $("#nav"), menu = $("#menu"), burger = $("#burger");
+const sentinel = el("div"); sentinel.style.cssText = "position:absolute;top:0;height:40px;width:1px"; $("#top").prepend(sentinel);
+new IntersectionObserver(([e]) => nav.classList.toggle("s", !e.isIntersecting)).observe(sentinel);
+const setMenu = (o) => { menu.classList.toggle("open", o); nav.classList.toggle("open", o); burger.setAttribute("aria-expanded", o); };
+burger.addEventListener("click", () => setMenu(!menu.classList.contains("open")));
+menu.addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && menu.classList.contains("open")) { setMenu(false); burger.focus(); } });
+const links = [...menu.querySelectorAll("a:not(.btn)")];
+const ao = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) links.forEach((a) => { const on = a.hash === "#" + e.target.id; a.classList.toggle("act", on); on ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"); }); }), { rootMargin: "-45% 0px -50% 0px" });
+["about", "services", "work", "pricing", "why", "process", "contact"].forEach((id) => ao.observe($("#" + id)));
 
-/* Escape closes the mobile menu and returns focus to the burger */
-document.addEventListener("keydown", (e) => { if (e.key === "Escape" && menu.classList.contains("open")) { menu.classList.remove("open"); burger.setAttribute("aria-expanded", "false"); burger.focus(); } });
-
-/* Hero illustration: pause/play button (WCAG 2.2.2) and automatic pause while off-screen */
-(function () {
-  const svg = $("#hero-svg"), b = $("#anim-toggle"); if (!svg || !b) return;
-  const set = (p) => { svg.classList.toggle("paused", p); b.setAttribute("aria-pressed", String(p)); b.setAttribute("aria-label", T(p ? "Play animation" : "Pause animation")); b.firstChild.textContent = p ? "▶" : "❚❚"; };
-  b.addEventListener("click", () => set(!svg.classList.contains("paused")));
-  if ("IntersectionObserver" in window) new IntersectionObserver((e) => svg.classList.toggle("off", !e[0].isIntersecting)).observe(svg);
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) b.hidden = true;
-})();
+/* Reveal on scroll (opacity/transform only, each element animates once) */
+const heads = document.querySelectorAll(".sh, .sec-head, .statement, .about-grid, .filters, .price-note, .terms, .proc-head, .contact .wrap > *:not(.sh)");
+heads.forEach((n) => n.classList.add("rv"));
+if (!reduced && "IntersectionObserver" in window) {
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return; const n = e.target; n.classList.add("in"); io.unobserve(n);
+    setTimeout(() => { n.classList.remove("rv", "in"); n.style.transitionDelay = ""; }, 1200);
+  }), { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
+  document.querySelectorAll(".rv").forEach((n) => { const sib = [...n.parentNode.children].filter((x) => x.classList.contains("rv")); n.style.transitionDelay = Math.min(sib.indexOf(n), 4) * 70 + "ms"; io.observe(n); });
+  const so = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle("on", e.isIntersecting || e.boundingClientRect.top < 0)), { rootMargin: "0px 0px -40% 0px" });
+  document.querySelectorAll("#steps li").forEach((li) => so.observe(li));
+} else { document.querySelectorAll(".rv").forEach((n) => n.classList.remove("rv")); document.querySelectorAll("#steps li").forEach((li) => li.classList.add("on")); }
 
 /* Language switch and German translation of static text */
 (function () {
   const lg = $("#lang"); if (!window.I18N) return;
-  lg.textContent = I18N.lang === "de" ? "EN" : "DE"; lg.addEventListener("click", () => I18N.set(I18N.lang === "de" ? "en" : "de")); I18N.apply(document.body);
+  lg.addEventListener("click", () => I18N.set(I18N.lang === "de" ? "en" : "de")); I18N.apply(document.body);
 })();
