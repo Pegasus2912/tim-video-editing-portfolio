@@ -66,7 +66,7 @@ h2.display{font-size:clamp(2.1rem,6.2vw,5.6rem)}
 .nav-in{max-width:calc(var(--max) - 64px);margin:0 auto;height:60px;padding:0 8px 0 10px;display:flex;align-items:center;gap:20px;border:1px solid transparent;border-radius:12px;transition:background-color .25s,border-color .25s}
 .nav.s .nav-in,.nav.open .nav-in{background:rgba(19,18,25,.94);border-color:var(--line)}
 .logo{display:inline-flex;align-items:center;gap:11px;font:800 16px/1 var(--f-d);font-stretch:118%;letter-spacing:.01em;text-transform:uppercase}
-.logo .logo-mark{width:auto;height:24px;filter:drop-shadow(0 3px 10px rgba(var(--dr),.65)) drop-shadow(0 0 1px rgba(0,0,0,.6))}
+.logo .logo-mark{width:auto;height:24px}
 #menu{display:flex;align-items:center;gap:4px;margin-left:auto;counter-reset:n}
 #menu a:not(.btn){counter-increment:n;font:500 15px/1 var(--f-b);color:var(--mu);padding:10px 12px;border-radius:8px;transition:color .2s,background-color .2s}
 #menu a:not(.btn):before{content:"0" counter(n);font:400 10px/1 var(--f-m);color:var(--p);margin-right:6px;position:relative;top:-5px}
