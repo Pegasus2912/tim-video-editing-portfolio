@@ -22,8 +22,8 @@ const CONFIG = {
     P("Minecraft Server Advertisement Short", "Minecraft", "Short", "", "NKDW2TMC3wQ", "/thumbs/NKDW2TMC3wQ.webp"),
     P("Minecraft Cheater Caught Short", "Minecraft", "Short", "", "wkA3Ethj0Mo", "/thumbs/wkA3Ethj0Mo.webp"),
     P("Discord Bot Advertisement Short", "Other", "Short", "0:20", "/discord-bot-ad.mp4", "/discord-bot-ad-poster.jpg"),
-    P("Minecraft Trailer (1 Minute)", "Minecraft", "Video", "1:00", "xJP4jjOpkiQ", "/thumbs/xJP4jjOpkiQ.webp"),
     P("Minecraft Long-Form Video", "Minecraft", "Video", "", "wGCyaZ7YLY0", "/thumbs/wGCyaZ7YLY0.webp"),
+    P("Minecraft Trailer (1 Minute)", "Minecraft", "Video", "1:00", "xJP4jjOpkiQ", "/thumbs/xJP4jjOpkiQ.webp"),
   ],
   // MONTHLY PACKAGES (internal pricing basis in EUR per month; extra hours €65). Small business (§ 19 UStG): no VAT charged, see note under the cards. Each package covers Short-Form AND Long-Form editing.
   // id (unique), name, price, items (list); hot: true = highlighted "Recommended" package.
@@ -80,6 +80,7 @@ function renderGallery() {
   gal.replaceChildren();
   const list = CONFIG.projects.filter((p) => match(p, active));
   $("#gstat").textContent = T(`Showing ${list.length} project${list.length === 1 ? "" : "s"}: ${active}`);
+  let firstWide = true;
   list.forEach((p) => {
     const vert = p.type === "Short", ok = !!p.file || isYT(p.youtubeId);
     const card = el("article", "proj " + (vert ? "vert" : "wide")), b = el("button", "thumb");
@@ -91,6 +92,7 @@ function renderGallery() {
     if (p.dur) b.append(el("span", "dur", p.dur));
     b.append(el("span", "play", "▶")); b.addEventListener("click", () => openModal(p));
     const body = el("div", "pb"); body.append(el("span", "cat", p.cat + " · " + p.type), el("h3", null, p.title));
+    if (!vert && firstWide) { card.classList.add("row-start"); firstWide = false; } // long-form videos start on their own row, side by side
     card.append(b, body); gal.append(card);
   });
 }
