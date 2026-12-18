@@ -49,7 +49,7 @@ h2.display{font-size:clamp(2.1rem,6.2vw,5.6rem)}
 .btn{display:inline-flex;align-items:stretch;justify-content:space-between;gap:18px;min-height:50px;padding:0 0 0 20px;border-radius:6px;background:var(--cream);color:#16141b;border:1px solid var(--cream);font:500 12.5px/1 var(--f-m);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;overflow:hidden;transition:background-color .2s,border-color .2s,color .2s}
 .btn{align-items:center}
 .btn:after{content:"→";align-self:stretch;display:flex;align-items:center;justify-content:center;width:46px;border-left:1px solid rgba(22,20,27,.14);font-size:15px;letter-spacing:0;transition:transform .25s var(--ease),background-color .2s}
-.btn:hover{background:var(--orange);border-color:var(--orange)}
+.btn:hover{background:var(--p);border-color:var(--p)}
 .btn:hover:after{transform:translateX(3px)}
 .btn:active{transform:translateY(1px)}
 .btn.ghost{background:transparent;color:var(--tx);border-color:var(--line2)}
@@ -57,8 +57,8 @@ h2.display{font-size:clamp(2.1rem,6.2vw,5.6rem)}
 .btn.ghost:hover{border-color:var(--p);background:rgba(var(--pr),.06)}
 .btn.sm{min-height:40px;padding-left:16px;gap:14px;font-size:11.5px}
 .btn.sm:after{width:38px}
-.btn.accent{background:var(--orange);border-color:var(--orange)}
-.btn.accent:hover{background:#f6ad7d;border-color:#f6ad7d}
+
+
 .row{display:flex;flex-wrap:wrap;gap:12px}
 
 /* ---------- Navigation (floating bar) ---------- */
@@ -233,7 +233,7 @@ html[lang=en] .hero h1{--fit:4.9}
 .steps li:last-child{padding-bottom:0}
 .steps li:before{content:"";position:absolute;left:0;top:4px;width:15px;height:15px;border-radius:50%;background:var(--bg);border:1px solid var(--line2);transition:background-color .4s,border-color .4s}
 .steps li.on:before{background:var(--p);border-color:var(--p)}
-.steps li:nth-child(2).on:before{background:var(--rose);border-color:var(--rose)}.steps li:nth-child(4).on:before{background:var(--orange);border-color:var(--orange)}
+
 .steps .tcode{font:400 12px/1 var(--f-m);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
 .steps li.on .tcode{color:var(--tx)}
 .steps h3{font:800 clamp(1.5rem,2.6vw,2.2rem)/1.05 var(--f-d);font-stretch:112%;text-transform:uppercase;margin:12px 0 10px}

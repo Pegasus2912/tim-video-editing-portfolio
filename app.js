@@ -33,6 +33,10 @@ const CONFIG = {
   // Empty source = "Coming Soon". Thumbnails are hosted on this website (folder /thumbs). Nothing is loaded from YouTube until a visitor clicks play.
   projects: [
     P("TB Visuals Promo Short", "Other", "Short", "0:28", "/tb-visuals-promo.mp4", "/tb-visuals-promo-poster.jpg"),
+    P("TB Visuals Promo Short #2", "Other", "Short", "0:29", "/tb-visuals-promo-2.mp4", "/tb-visuals-promo-2-poster.jpg"),
+    P("Minecraft Server Release Short", "Minecraft", "Short", "0:40", "/minecraft-server-release.mp4", "/minecraft-server-release-poster.jpg"),
+    P("Valorant Edit Short", "Valorant", "Short", "0:49", "/valorant-edit.mp4", "/valorant-edit-poster.jpg"),
+    P("Minecraft Server Event Short", "Minecraft", "Short", "0:22", "/minecraft-server-event.mp4", "/minecraft-server-event-poster.jpg"),
     P("Valorant Montage Short", "Valorant", "Short", "", "7B44hmiakzg", "/thumbs/7B44hmiakzg.webp"),
     P("Valorant Montage Short", "Valorant", "Short", "", "JgmB7NDMo60", "/thumbs/JgmB7NDMo60.webp"),
     P("Minecraft Server Advertisement Short", "Minecraft", "Short", "", "NKDW2TMC3wQ", "/thumbs/NKDW2TMC3wQ.webp"),
