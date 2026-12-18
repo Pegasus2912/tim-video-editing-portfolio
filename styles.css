@@ -66,7 +66,7 @@ h2.display{font-size:clamp(2.1rem,6.2vw,5.6rem)}
 .nav-in{max-width:calc(var(--max) - 64px);margin:0 auto;height:60px;padding:0 8px 0 10px;display:flex;align-items:center;gap:20px;border:1px solid transparent;border-radius:12px;transition:background-color .25s,border-color .25s}
 .nav.s .nav-in,.nav.open .nav-in{background:rgba(19,18,25,.94);border-color:var(--line)}
 .logo{display:inline-flex;align-items:center;gap:11px;font:800 16px/1 var(--f-d);font-stretch:118%;letter-spacing:.01em;text-transform:uppercase}
-.logo img{width:34px;height:34px;border-radius:9px;border:1px solid rgba(var(--pr),.55);object-fit:cover}
+.logo .logo-mark{width:auto;height:24px;filter:drop-shadow(0 3px 10px rgba(var(--dr),.65)) drop-shadow(0 0 1px rgba(0,0,0,.6))}
 #menu{display:flex;align-items:center;gap:4px;margin-left:auto;counter-reset:n}
 #menu a:not(.btn){counter-increment:n;font:500 15px/1 var(--f-b);color:var(--mu);padding:10px 12px;border-radius:8px;transition:color .2s,background-color .2s}
 #menu a:not(.btn):before{content:"0" counter(n);font:400 10px/1 var(--f-m);color:var(--p);margin-right:6px;position:relative;top:-5px}
@@ -99,9 +99,11 @@ html[lang=en] .lang [data-l=en],html[lang=de] .lang [data-l=de]{color:var(--p)}
 .avail i{width:7px;height:7px;border-radius:50%;background:var(--mint);animation:blink 2.4s steps(1) infinite}
 @keyframes blink{50%{opacity:.25}}
 .hero-grid{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:clamp(24px,4vw,64px);margin:clamp(28px,5vh,56px) auto}
-.hero h1{font-size:clamp(2.6rem,7.6vw,8.6rem)}
+.hero h1{--h1:clamp(2.6rem,7.6vw,8.6rem);--fit:7.3;font-size:var(--h1);container-type:inline-size}
+html[lang=en] .hero h1{--fit:4.9}
+.hero h1 .ln{font-size:min(var(--h1),calc(100cqi / var(--fit)))}
 .hero h1 .ln{display:block}
-.hero h1 .it{padding-left:.5em;font-size:.74em;line-height:1.02}
+.hero h1 .it{padding-left:.5em;font-size:calc(min(var(--h1),calc(100cqi / var(--fit))) * .74);line-height:1.02}
 .reel{position:relative;width:clamp(200px,20vw,280px);aspect-ratio:9/16}
 .reel-card{position:absolute;inset:0;border-radius:16px;overflow:hidden;border:1px solid var(--line2);background:var(--s2)}
 .reel-card img{width:100%;height:100%;object-fit:cover}
@@ -122,8 +124,8 @@ html[lang=en] .lang [data-l=en],html[lang=de] .lang [data-l=de]{color:var(--p)}
 .mq-track span{display:inline-flex;align-items:center;gap:34px;padding-right:34px;font:800 clamp(1.4rem,3vw,2.4rem)/1 var(--f-d);font-stretch:125%;text-transform:uppercase;white-space:nowrap}
 .mq-track span:nth-child(4n+2){color:var(--p)}
 .mq-track span:after{content:"";width:8px;height:8px;border-radius:2px;transform:rotate(45deg);background:var(--p)}
-.mq-track span:nth-child(4n+3):after{background:var(--rose)}
-.mq-track span:nth-child(8n):after{background:var(--orange)}
+
+
 .marquee:hover .mq-track{animation-play-state:paused}
 @keyframes mq{to{transform:translate3d(-50%,0,0)}}
 
@@ -371,7 +373,7 @@ html[lang=en] .lang [data-l=en],html[lang=de] .lang [data-l=de]{color:var(--p)}
   .price-note{border-radius:8px}
   body{font-size:16px}
   .hero{padding-top:96px}
-  .hero h1{font-size:9.4vw}
+  .hero h1{--h1:9.4vw}
   .hero h1 .it{padding-left:.3em}
   .hero-foot .row{width:100%}
   .hero-foot .btn{flex:1 1 100%}
