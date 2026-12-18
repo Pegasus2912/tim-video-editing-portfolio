@@ -13,6 +13,7 @@
 <link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/archivo-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
 <script src="i18n.js" defer></script>
 <script src="app.js" defer></script>
@@ -22,13 +23,13 @@
 
 <header class="nav" id="nav">
   <div class="nav-in">
-    <a class="logo" href="#top" aria-label="TB Visuals, back to top"><i class="rec" aria-hidden="true"></i>TB Visuals</a>
+    <a class="logo" href="#top" aria-label="TB Visuals, back to top"><img src="/apple-touch-icon.png" alt="" width="34" height="34">TB Visuals</a>
     <nav id="menu" aria-label="Main">
       <a href="#about">About</a><a href="#services">Services</a><a href="#work">Work</a><a href="#pricing">Pricing</a><a href="#process">Process</a>
       <a class="btn sm menu-cta" href="#contact">Contact</a>
     </nav>
     <div class="nav-r">
-      <button class="lang" id="lang" type="button" aria-label="Language / Sprache"><span data-l="en">EN</span><span data-l="de">DE</span></button>
+      <button class="lang" id="lang" type="button" aria-label="Language / Sprache"><span data-l="de">DE</span><i aria-hidden="true">/</i><span data-l="en">EN</span></button>
       <a class="btn sm nav-cta" href="#contact">Contact</a>
       <button class="burger" id="burger" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="menu"><i></i><i></i></button>
     </div>
@@ -141,18 +142,24 @@
     <p class="direct mono">Discord: <span id="c-dc"></span></p>
     <p class="muted">Add me on Discord or send me a message and tell me about your project.</p>
     <p class="muted toast" id="toast" role="status"></p>
+    <p class="mono soc-h">Follow my work</p>
+    <div class="socials" id="socials"></div>
   </div>
 </section>
 </main>
 
 <footer class="foot">
   <div class="wrap">
-    <p class="wordmark" aria-hidden="true">TB Visuals</p>
+    <div class="tl" aria-hidden="true">
+      <div class="tl-ruler"><span>00:00:00:00</span><span>TB_VISUALS_FINAL.mp4</span><span>00:00:28:00</span></div>
+      <p class="wordmark">TB Visuals</p>
+      <i class="tl-head"></i>
+    </div>
     <div class="fgrid">
       <div><p class="muted">Freelance video editing for creators, brands and businesses.</p></div>
       <div><h4 class="mono">Navigate</h4><ul><li><a href="#about">About</a></li><li><a href="#work">Work</a></li><li><a href="#pricing">Pricing</a></li><li><a href="#process">Process</a></li><li><a href="#contact">Contact</a></li></ul></div>
       <div><h4 class="mono">Services</h4><ul><li><a href="#services">Long-Form Editing</a></li><li><a href="#services">Short-Form Content</a></li><li><a href="#services">Promo &amp; Brand Videos</a></li></ul></div>
-      <div><h4 class="mono">Connect</h4><ul id="f-con"></ul></div>
+      <div><h4 class="mono">Social</h4><ul id="f-con"></ul></div>
     </div>
     <div class="fbar"><span>© <span id="yr"></span> Tim Berschinski. All rights reserved.</span><span><a href="legal.html#impressum">Impressum</a> · <a href="legal.html#privacy">Privacy Policy</a></span><a href="#top" class="to-top">Back to top ↑</a></div>
   </div>
