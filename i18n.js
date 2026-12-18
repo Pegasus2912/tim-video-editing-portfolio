@@ -2,6 +2,7 @@
 (function () {
   const D = {
     // navigation, hero, sections
+    "I cut": "Ich schneide", "the boring": "das Langweilige", "parts out.": "raus.",
     "Video Editing · since 2021": "Videoschnitt · seit 2021", "Available for new projects": "Offen für neue Projekte", "Latest work": "Neueste Arbeit", "Play TB Visuals Promo Short": "TB Visuals Werbeclip (Short) abspielen", "From the first cut to the final export.": "Vom ersten Schnitt bis zum fertigen Export.", "Selected projects: Shorts and long-form videos.": "Ausgewählte Projekte: Shorts und Long-Form-Videos.", "From your first message to the finished video.": "Von deiner ersten Nachricht bis zum fertigen Video.", "Step": "Schritt", "Back to top ↑": "Nach oben ↑", "Promo Videos": "Werbevideos", "Captions": "Untertitel", "Sound Design": "Sounddesign", "Pacing": "Tempo", "Trailers": "Trailer", "TikTok": "TikTok", "Shorts": "Shorts",
     "About": "Über mich", "Services": "Leistungen", "Work": "Portfolio", "Pricing": "Preise", "Process": "Ablauf", "Contact": "Kontakt", "Login": "Anmelden", "Account": "Konto", "Portfolio": "Portfolio", "Skip to content": "Zum Inhalt springen",
     "Your Gameplay.": "Dein Gameplay.", "My Editing.": "Mein Schnitt.", "Your Growth.": "Dein Wachstum.",
