@@ -36,7 +36,7 @@
     "5–10 minutes": "5–10 Minuten", "10–20 minutes": "10–20 Minuten", "Advanced cuts": "Erweiterte Schnitte", "More polished editing": "Ausgefeilterer Schnitt",
     // portfolio
     "SHORT": "SHORT", "VIDEO": "VIDEO", "Watch project": "Projekt ansehen", "Coming soon": "Demnächst", "Coming Soon": "Demnächst", "This project video will be added soon.": "Dieses Projektvideo wird bald hinzugefügt.", "Video could not be loaded": "Video konnte nicht geladen werden",
-    "Valorant Montage Short": "Valorant-Montage (Short)", "Minecraft Server Advertisement Short": "Minecraft-Server-Werbung (Short)", "Minecraft Cheater Caught Short": "Minecraft: Cheater erwischt (Short)", "Discord Bot Advertisement Short": "Discord-Bot-Werbung (Short)",
+    "TB Visuals Promo Short": "TB Visuals Werbeclip (Short)", "Valorant Montage Short": "Valorant-Montage (Short)", "Minecraft Server Advertisement Short": "Minecraft-Server-Werbung (Short)", "Minecraft Cheater Caught Short": "Minecraft: Cheater erwischt (Short)", "Discord Bot Advertisement Short": "Discord-Bot-Werbung (Short)",
     "Minecraft Trailer (1 Minute)": "Minecraft-Trailer (1 Minute)", "Minecraft Long-Form Video": "Minecraft-Long-Form-Video",
     // bestellung
     "Choose a service": "Service wählen", "Choose a package": "Paket wählen", "Your project": "Dein Projekt", "Review & pay": "Prüfen & bezahlen", "Short-Form Editing": "Short-Form-Schnitt", "Long-Form Editing": "Long-Form-Schnitt",
